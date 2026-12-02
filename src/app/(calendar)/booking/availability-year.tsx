@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "@/design-system";
+import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Field, Input } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { zonedDateFields } from "@/lib/time/utils";
 import type { BookingBlock } from "@/lib/booking/types";
@@ -24,6 +24,11 @@ type AvailabilityYearDialogProps = {
 };
 
 const WEEKLY_HEADERS = [1, 2, 3, 4, 5, 6, 0] as const;
+
+/** One-letter weekday header (Jan 4 2026 is a Sunday), so seven columns fit a small month grid in every language. */
+function narrowWeekday(weekday: number): string {
+	return new Intl.DateTimeFormat(undefined, { weekday: "narrow", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + weekday)));
+}
 
 function addDays(date: string, days: number): string {
 	const value = new Date(`${date}T00:00:00Z`);
@@ -51,6 +56,17 @@ function datesBetween(start: string, end: string): string[] {
 	return dates;
 }
 
+/** Consecutive dates grouped into inclusive ranges. */
+function dateRuns(dates: string[]): Array<{ start: string; end: string }> {
+	const runs: Array<{ start: string; end: string }> = [];
+	for (const date of [...dates].sort()) {
+		const last = runs.at(-1);
+		if (last && addDays(last.end, 1) === date) last.end = date;
+		else runs.push({ start: date, end: date });
+	}
+	return runs;
+}
+
 const STATUS_CLASSES: Record<DayStatus, string> = {
 	working: "bg-accent-tint text-accent-strong",
 	blocked: "bg-danger-tint text-danger-strong",
@@ -67,6 +83,15 @@ const DOT_CLASSES: Record<DayStatus, string> = {
 	override: "bg-success-tint",
 	closed: "bg-surface-muted",
 	booked: "bg-surface-strong",
+};
+
+const STATUS_LABELS: Record<DayStatus, TranslationKey> = {
+	working: "booking.year.working",
+	blocked: "booking.year.blocked",
+	partial: "booking.year.partial",
+	override: "booking.year.override",
+	closed: "booking.year.closed",
+	booked: "booking.year.booked",
 };
 
 const LEGEND: Array<{ status: DayStatus; key: TranslationKey }> = [
@@ -124,7 +149,8 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 		const override = overrides.get(date);
 		const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
 		const weeklyOpen = form.availabilityMode === "weekly" && form.weekdays.includes(weekday);
-		if (dayBlocks.length) return "partial";
+		// Weekly hour blocks (lunch, a standing meeting) are part of the routine, so only one-off hours mark a day.
+		if (dayBlocks.some((block) => block.repeat === "none")) return "partial";
 		if (override) return override.timeRanges.length ? "override" : "closed";
 		if (form.availabilityMode === "explicit") return "closed";
 		if (!weeklyOpen) return "closed";
@@ -156,13 +182,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 		if (!selected.length) return;
 		setSaving(true);
 		setError("");
-		const sorted = [...selected].sort();
-		const runs: Array<{ start: string; end: string }> = [];
-		for (const date of sorted) {
-			const last = runs.at(-1);
-			if (last && addDays(last.end, 1) === date) last.end = date;
-			else runs.push({ start: date, end: date });
-		}
+		const runs = dateRuns(selected);
 		try {
 			for (const run of runs) {
 				const response = await authFetch("/api/booking/blocks", {
@@ -182,14 +202,29 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 		} finally { setSaving(false); }
 	}
 
+	/**
+	 * Frees the selected dates from one-off time off. A block that also covers other dates is trimmed (deleted and
+	 * re-created for the dates left over) so clearing one day of a vacation keeps the rest; weekly blocks such as a
+	 * lunch break are left alone and managed from "Unavailable times".
+	 */
 	async function clearBlocks() {
 		if (!selected.length) return;
 		setSaving(true);
 		setError("");
+		const picked = new Set(selected);
 		try {
-			for (const block of blocks.filter((item) => item.userId === currentUserId && selected.some((date) => blockOnDate(item, date)))) {
+			for (const block of blocks.filter((item) => item.userId === currentUserId && item.repeat === "none" && selected.some((date) => blockOnDate(item, date)))) {
+				const remaining = datesBetween(block.startDate, block.endDate ?? block.startDate).filter((date) => !picked.has(date));
 				const response = await authFetch(`/api/booking/blocks/${encodeURIComponent(block.id)}`, { method: "DELETE" });
 				if (!response.ok) throw new Error();
+				for (const run of dateRuns(remaining)) {
+					const created = await authFetch("/api/booking/blocks", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ label: block.label, timeZone: block.timeZone, startDate: run.start, endDate: run.end, allDay: block.allDay, startTime: block.startTime, endTime: block.endTime, repeat: "none", weekdays: [] }),
+					});
+					if (!created.ok) throw new Error();
+				}
 			}
 			await reloadBlocks();
 			setSelected([]);
@@ -212,7 +247,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 	}
 
 	return <Dialog open={open} onOpenChange={onOpenChange}>
-		<DialogContent className="sm:max-w-[960px]">
+		<DialogContent className="w-[min(1120px,calc(100vw-32px))] max-w-none">
 			<DialogHeader>
 				<DialogTitle>{t("booking.year.title")}</DialogTitle>
 				<DialogDescription>{t("booking.year.description")}</DialogDescription>
@@ -226,11 +261,11 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 				</div>
 				<div className="flex flex-wrap gap-x-4 gap-y-1">{LEGEND.map((item) => <span key={item.status} className="inline-flex items-center gap-1.5 text-xs text-fg-muted"><span className={`h-2.5 w-2.5 rounded-full ${DOT_CLASSES[item.status]}`} />{t(item.key)}</span>)}</div>
 			</div>
-			<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+			<div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 				{Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`).map((month) => <section key={month} className="rounded-xl border border-line p-3">
 					<h3 className="mb-2 text-sm font-semibold text-fg">{new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`))}</h3>
-					<div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">{WEEKLY_HEADERS.map((weekday) => <span key={weekday}>{t(`calendar.weekdayShort.${weekday}` as TranslationKey)}</span>)}</div>
-					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" aria-pressed={selected.includes(date)} aria-label={date} onClick={(event) => select(date, event.shiftKey)} className={`h-8 w-full rounded-md p-0 text-xs font-medium ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
+					<div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">{WEEKLY_HEADERS.map((weekday) => <span key={weekday} aria-hidden="true">{narrowWeekday(weekday)}</span>)}</div>
+					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={selected.includes(date)} aria-label={`${date}, ${t(STATUS_LABELS[statusFor(date)])}`} onClick={(event) => select(date, event.shiftKey)} className={`h-8 w-full min-w-0 rounded-md p-0 text-xs font-medium ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""} ${date === today ? "underline underline-offset-2" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
 				</section>)}
 			</div>
 			{selected.length > 0 && <div className="mt-5 rounded-2xl border border-line p-4">
@@ -244,8 +279,8 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 					<Button type="button" variant="ghost" size="sm" disabled={!eventId} onClick={useWeeklyHours}>{t("booking.year.useWeekly")}</Button>
 				</div>
 				{hoursOpen && <div className="mt-3 flex flex-wrap items-end gap-2">
-					<label className="text-xs text-fg-muted">{t("booking.year.from")}<Input type="time" step={900} value={from} onChange={(event) => setFrom(event.target.value)} className="mt-1" /></label>
-					<label className="text-xs text-fg-muted">{t("booking.year.to")}<Input type="time" step={900} value={to} onChange={(event) => setTo(event.target.value)} className="mt-1" /></label>
+					<Field label={t("booking.year.from")} htmlFor="booking-year-from" spacing="sm"><Input id="booking-year-from" type="time" step={900} value={from} onChange={(event) => setFrom(event.target.value)} /></Field>
+					<Field label={t("booking.year.to")} htmlFor="booking-year-to" spacing="sm"><Input id="booking-year-to" type="time" step={900} value={to} onChange={(event) => setTo(event.target.value)} /></Field>
 					<Button type="button" size="sm" disabled={to <= from} onClick={() => applyOverrides([{ startTime: from, endTime: to }])}>{t("booking.year.apply")}</Button>
 					<Button type="button" variant="ghost" size="sm" onClick={() => setHoursOpen(false)}>{t("booking.year.cancel")}</Button>
 				</div>}

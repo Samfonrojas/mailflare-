@@ -114,7 +114,7 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 	const canSave = !!startDate && (allDay || (!!startTime && !!endTime && endTime > startTime)) && (repeat === "none" || weekdays.length > 0);
 
 	return <Dialog open={open} onOpenChange={handleOpenChange}>
-		<DialogContent className="sm:max-w-[640px]">
+		<DialogContent className="w-[min(640px,calc(100vw-32px))]">
 			<DialogHeader>
 				<DialogTitle>{t("booking.blocks.title")}</DialogTitle>
 				<DialogDescription>{t("booking.blocks.description")}</DialogDescription>

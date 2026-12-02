@@ -21,7 +21,8 @@ The meeting appears on your calendar. The guest who booked gets a confirmation e
 
 ## Availability rules
 
-Only free times are offered, and every rule below is optional: an event with none of them behaves as before.
+Only free times are offered: a booked time disappears for the next guest, and two guests cannot take the same time.
+Every rule below is optional: an event with none of them behaves as before.
 
 ### Weekly hours
 
@@ -44,7 +45,8 @@ another zone. Blocks from any host on the event remove the slot.
 A date override replaces the event's weekly hours on one date. Use it to open a Saturday or change the hours on a
 single day. An empty override closes that date. Overrides are saved with the event, and the **Availability calendar**
 shows the whole year with working days, time off, overrides and fully booked days; click a day or shift-click a range
-to mark it as not working or set its hours.
+to mark it as not working or set its hours. **Clear time off** frees only the selected dates: a longer vacation is
+shortened, not deleted, and weekly blocks such as lunch stay as they are (manage them in **Unavailable times**).
 
 ### Only these dates
 

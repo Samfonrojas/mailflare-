@@ -13,6 +13,8 @@ import { validBookingHostIds } from "@/lib/booking/hosts";
 import { getLicenseEntitlements } from "@/lib/licenses/service";
 import { ConfirmationTemplatesUnavailableError, saveConfirmationTemplate, withConfirmationTemplates } from "@/lib/booking/confirmation-templates";
 import { parseConfirmationTemplateInput } from "@/lib/booking/confirmation-utils";
+import { BookingAvailabilityUnavailableError, saveBookingDateOverrides, saveBookingEventRules, withBookingSettings } from "@/lib/booking/rules";
+import { parseBookingDateOverridesInput, parseBookingRulesInput } from "@/lib/booking/rules-utils";
 
 export async function PATCH(request: Request, { params }: BookingEventRouteContext) {
 	const env = getEnv();
@@ -26,6 +28,9 @@ export async function PATCH(request: Request, { params }: BookingEventRouteConte
 	if (!input) return NextResponse.json({ error: "Enter valid booking details and availability." }, { status: 400 });
 	const confirmation = parseConfirmationTemplateInput(body);
 	if (confirmation === null) return NextResponse.json({ error: "Check the confirmation email's subject and message." }, { status: 400 });
+	const rules = parseBookingRulesInput(body);
+	const dateOverrides = parseBookingDateOverridesInput((body as Record<string, unknown> | null)?.dateOverrides);
+	if (rules === null || dateOverrides === null) return NextResponse.json({ error: "Check the booking rules and date overrides." }, { status: 400 });
 	const { eventId } = await params;
 	const db = getDb(env);
 	const canManageHosts = user.role === "admin" && (await getLicenseEntitlements(env)).canShareMailboxes;
@@ -37,11 +42,13 @@ export async function PATCH(request: Request, { params }: BookingEventRouteConte
 		const [event] = await db.update(bookingEvents).set({ ...input, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: JSON.stringify(input.timeRanges), updatedAt: new Date() }).where(and(eq(bookingEvents.id, eventId), eq(bookingEvents.userId, user.id))).returning();
 		if (!event) return NextResponse.json({ error: "Booking event not found" }, { status: 404 });
 		if (confirmation) await saveConfirmationTemplate(db, event.id, confirmation);
-		const [saved] = await withConfirmationTemplates(db, [event]);
+		if (rules) await saveBookingEventRules(db, event.id, rules);
+		if (dateOverrides) await saveBookingDateOverrides(db, event.id, dateOverrides);
+		const [saved] = await withBookingSettings(db, await withConfirmationTemplates(db, [event]));
 		return NextResponse.json({ event: saved });
 	} catch (error) {
 		if (isUniqueConstraintError(error)) return NextResponse.json({ error: "This event link is already in use." }, { status: 409 });
-		if (error instanceof ConfirmationTemplatesUnavailableError) return NextResponse.json({ error: error.message }, { status: 409 });
+		if (error instanceof ConfirmationTemplatesUnavailableError || error instanceof BookingAvailabilityUnavailableError) return NextResponse.json({ error: error.message }, { status: 409 });
 		throw error;
 	}
 }

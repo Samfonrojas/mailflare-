@@ -93,6 +93,21 @@ export default function PublicBookingEventPage() {
 		return () => { active = false; };
 	}, [endpoint, userId, t]);
 
+	async function refreshSlots() {
+		try {
+			const response = await fetch(endpoint);
+			if (!response.ok) return;
+			const data = await response.json() as { event: PublicBookingEvent; hostName: string; slots: BookingSlot[] };
+			setEvent(data.event);
+			setHostName(data.hostName);
+			setSlots(data.slots);
+			if (selectedSlot && !data.slots.some((slot) => slot.startsAt === selectedSlot.startsAt)) {
+				setSelectedSlot(null);
+				writeBookingPageSelection(selectedDate, null, timeZone, true);
+			}
+		} catch { /* Keep the current list when the refresh itself fails. */ }
+	}
+
 	async function book() {
 		if (!selectedSlot) return;
 		setSubmitting(true);
@@ -102,6 +117,8 @@ export default function PublicBookingEventPage() {
 			setDone(true);
 		} catch (cause) {
 			setError(cause instanceof Error ? cause.message : t("public.bookFailed"));
+			// A taken or newly blocked slot must disappear from the picker without a reload.
+			void refreshSlots();
 		} finally { setSubmitting(false); }
 	}
 

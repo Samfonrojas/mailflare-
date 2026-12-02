@@ -12,10 +12,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FOLDER_COLOR_OPTIONS } from "@/lib/folders/colors";
 import { slugifyBookingName } from "@/lib/booking/utils";
+import { isValidBookingDate } from "@/lib/booking/blocks-utils";
 import type { BookingEditorProps } from "./editor-types";
 import type { BookingEditorSection } from "./types";
 import { bookingFormWithName, durationLabel, formAvailabilityLabel, matchBookingHost, nextBookingTimeRange, WEEKDAYS } from "./utils";
 import { BookingHostAvatar } from "./booking-host-avatar";
+import { AvailabilityYearDialog } from "./availability-year";
 import { Select } from "@/components/ui/select";
 
 export function BookingEditor({ form, open, editingId, username, hosts, canManageHosts, currentUserId, saving, onChange, onClose, onSave, onDelete, onToggleEnabled, onClosed }: BookingEditorProps) {
@@ -25,6 +27,11 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 	const [moreOpen, setMoreOpen] = useState(false);
 	const [hostQuery, setHostQuery] = useState("");
 	const [hostError, setHostError] = useState("");
+	const [calendarOpen, setCalendarOpen] = useState(false);
+	const [overrideDate, setOverrideDate] = useState("");
+	const [overrideFrom, setOverrideFrom] = useState("09:00");
+	const [overrideTo, setOverrideTo] = useState("17:00");
+	const [overrideError, setOverrideError] = useState("");
 	// Opening the editor, or switching it to another booking, starts from a collapsed, clean panel.
 	const [shownFor, setShownFor] = useState({ editingId, open });
 	if (shownFor.editingId !== editingId || shownFor.open !== open) {
@@ -44,6 +51,15 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 		const end = field?.selectionEnd ?? start;
 		onChange({ ...form, confirmationBody: form.confirmationBody.slice(0, start) + token + form.confirmationBody.slice(end) });
 		requestAnimationFrame(() => { field?.focus(); field?.setSelectionRange(start + token.length, start + token.length); });
+	}
+
+	function addOverride(closed: boolean) {
+		setOverrideError("");
+		if (!isValidBookingDate(overrideDate)) { setOverrideError(t("booking.editor.overrideDate")); return; }
+		if (form.dateOverrides.some((override) => override.date === overrideDate)) { setOverrideError(t("booking.editor.overrideExists")); return; }
+		if (!closed && overrideTo <= overrideFrom) { setOverrideError(t("booking.editor.overrideTimeRequired")); return; }
+		onChange({ ...form, dateOverrides: [...form.dateOverrides, { date: overrideDate, timeRanges: closed ? [] : [{ startTime: overrideFrom, endTime: overrideTo }] }].sort((a, b) => a.date.localeCompare(b.date)) });
+		setOverrideDate("");
 	}
 
 	return <aside aria-label={t("booking.editor.details")} aria-hidden={!open} inert={!open} onTransitionEnd={(event) => { if (event.target === event.currentTarget && event.propertyName === "width" && !open) onClosed(); }} className={clsx("relative z-10 h-full shrink-0 overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none", open ? "w-full sm:w-[392px]" : "w-0")}>
@@ -67,6 +83,36 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 					</div></div>
 					<p className="text-xs text-neutral-500">{t("booking.editor.timesUse", { zone: form.timeZone })}</p></div> : <button type="button" onClick={() => toggle("availability")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><CalendarDays className="h-4 w-4 shrink-0" />{formAvailabilityLabel(form, t)}</button>}</section>
 				<section className={sectionClass}>
+					<button type="button" onClick={() => toggle("rules")} aria-expanded={activeSection === "rules"} className={headingClass}><span>{t("booking.editor.rules")}</span><ChevronDown className={clsx("h-5 w-5 text-neutral-500 transition-transform", activeSection === "rules" && "rotate-180")} /></button>
+					{activeSection === "rules" ? <div className="mt-4 space-y-4">
+						<p className="text-xs text-neutral-500">{t("booking.editor.rulesHint")}</p>
+						<div className="grid grid-cols-2 gap-3">
+							<label className="block text-sm font-medium text-neutral-700">{t("booking.editor.bufferBefore")}<Input type="number" min={0} max={240} step={5} value={form.bufferBeforeMinutes} onChange={(event) => onChange({ ...form, bufferBeforeMinutes: Number(event.target.value) })} className="mt-2" /><span className="mt-1 block text-xs font-normal text-neutral-500">{t("booking.editor.bufferHint")}</span></label>
+							<label className="block text-sm font-medium text-neutral-700">{t("booking.editor.bufferAfter")}<Input type="number" min={0} max={240} step={5} value={form.bufferAfterMinutes} onChange={(event) => onChange({ ...form, bufferAfterMinutes: Number(event.target.value) })} className="mt-2" /><span className="mt-1 block text-xs font-normal text-neutral-500">{t("booking.editor.bufferHint")}</span></label>
+						</div>
+						<div className="grid grid-cols-2 gap-3">
+							<label className="block text-sm font-medium text-neutral-700">{t("booking.editor.minNotice")}<Input type="number" min={0} max={10080} step={15} value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })} className="mt-2" /><span className="mt-1 block text-xs font-normal text-neutral-500">{t("booking.editor.minutes")}</span></label>
+							<label className="block text-sm font-medium text-neutral-700">{t("booking.editor.maxDaysAhead")}<Input type="number" min={1} max={365} value={form.maxDaysAhead} onChange={(event) => onChange({ ...form, maxDaysAhead: Number(event.target.value) })} className="mt-2" /><span className="mt-1 block text-xs font-normal text-neutral-500">{t("booking.editor.days")}</span></label>
+						</div>
+						<label className="block text-sm font-medium text-neutral-700">{t("booking.editor.maxPerDay")}<Input type="number" min={1} max={100} value={form.maxPerDay ?? ""} placeholder={t("booking.editor.unlimited")} onChange={(event) => onChange({ ...form, maxPerDay: event.target.value === "" ? null : Number(event.target.value) })} className="mt-2" /><span className="mt-1 block text-xs font-normal text-neutral-500">{t("booking.editor.maxPerDayHint")}</span></label>
+						<label className="block text-sm font-medium text-neutral-700">{t("booking.editor.availabilityMode")}<Select value={form.availabilityMode} onChange={(event) => onChange({ ...form, availabilityMode: event.target.value === "explicit" ? "explicit" : "weekly" })} className="mt-2 h-10 w-full rounded-xl border border-neutral-200 bg-white px-3 text-sm"><option value="weekly">{t("booking.editor.modeWeekly")}</option><option value="explicit">{t("booking.editor.modeExplicit")}</option></Select><span className="mt-1 block text-xs font-normal text-neutral-500">{t("booking.editor.modeHint")}</span></label>
+					</div> : <button type="button" onClick={() => toggle("rules")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><Clock3 className="h-4 w-4" />{form.minNoticeMinutes} {t("booking.editor.minutes")} · {form.maxDaysAhead} {t("booking.editor.days")}{form.maxPerDay ? ` · ${form.maxPerDay}/${t("booking.editor.days")}` : ""}</button>}
+				</section>
+				<section className={sectionClass}>
+					<button type="button" onClick={() => toggle("overrides")} aria-expanded={activeSection === "overrides"} className={headingClass}><span>{t("booking.editor.overrides")}</span><ChevronDown className={clsx("h-5 w-5 text-neutral-500 transition-transform", activeSection === "overrides" && "rotate-180")} /></button>
+					{activeSection === "overrides" ? <div className="mt-4 space-y-4">
+						<p className="text-xs text-neutral-500">{t("booking.editor.overridesHint")}</p>
+						{form.dateOverrides.length === 0 ? <p className="rounded-xl bg-neutral-50 px-3 py-2 text-sm text-neutral-500">{t("booking.editor.overridesNone")}</p> : <div className="space-y-2">{form.dateOverrides.map((override) => <div key={override.date} className="flex items-center gap-2 rounded-xl bg-neutral-50 px-3 py-2"><span className="min-w-0 flex-1 text-sm"><span className="block font-medium text-neutral-900">{override.date}</span><span className="block text-xs text-neutral-500">{override.timeRanges.length ? override.timeRanges.map((range) => `${range.startTime}–${range.endTime}`).join(", ") : t("booking.editor.overrideClosed")}</span></span><button type="button" aria-label={t("booking.editor.removeOverride", { date: override.date })} onClick={() => onChange({ ...form, dateOverrides: form.dateOverrides.filter((item) => item.date !== override.date) })} className="rounded-full p-2 text-neutral-500 hover:bg-neutral-100"><Trash2 className="h-4 w-4" /></button></div>)}</div>}
+						<div className="grid grid-cols-3 gap-2">
+							<label className="block text-xs text-neutral-500">{t("booking.editor.overrideDate")}<Input type="date" value={overrideDate} onChange={(event) => { setOverrideDate(event.target.value); setOverrideError(""); }} className="mt-1" /></label>
+							<label className="block text-xs text-neutral-500">{t("booking.editor.overrideFrom")}<Input type="time" step={900} value={overrideFrom} onChange={(event) => setOverrideFrom(event.target.value)} className="mt-1" /></label>
+							<label className="block text-xs text-neutral-500">{t("booking.editor.overrideTo")}<Input type="time" step={900} value={overrideTo} onChange={(event) => setOverrideTo(event.target.value)} className="mt-1" /></label>
+						</div>
+						{overrideError && <p role="alert" className="text-xs text-red-600">{overrideError}</p>}
+						<div className="flex flex-wrap gap-2"><Button type="button" variant="outline" className="h-8 rounded-full px-3 text-xs" onClick={() => addOverride(false)}>{t("booking.editor.addOverride")}</Button><Button type="button" variant="ghost" className="h-8 rounded-full px-3 text-xs" onClick={() => addOverride(true)}>{t("booking.editor.overrideClosed")}</Button><Button type="button" variant="ghost" className="h-8 rounded-full px-3 text-xs" onClick={() => setCalendarOpen(true)}><CalendarDays className="h-4 w-4" />{t("booking.year.open")}</Button></div>
+					</div> : <button type="button" onClick={() => toggle("overrides")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><CalendarDays className="h-4 w-4" />{form.dateOverrides.length ? `${form.dateOverrides.length}` : t("booking.editor.overridesNone")}</button>}
+				</section>
+				<section className={sectionClass}>
 					<button type="button" onClick={() => toggle("host")} aria-expanded={activeSection === "host"} className={headingClass}><span>{t("booking.editor.host")}</span><ChevronDown className={clsx("h-5 w-5 text-neutral-500 transition-transform", activeSection === "host" && "rotate-180")} /></button>
 					{activeSection === "host" ? <div className="mt-4 space-y-4">
 						<div className="space-y-2">{form.hostIds.map((id) => { const host = hosts.find((item) => item.id === id); const isCurrentUser = id === currentUserId; return <div key={id} className="flex items-center gap-3 rounded-xl bg-neutral-50 px-3 py-2">{host ? <BookingHostAvatar host={host} currentUserId={currentUserId} /> : <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-neutral-500"><UserRound className="h-4 w-4" /></span>}<span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-neutral-900">{host?.name || t("booking.editor.unavailableUser")}{isCurrentUser ? t("booking.editor.you") : ""}</span><span className="block truncate text-xs text-neutral-500">{host?.email}</span></span>{!isCurrentUser && <button type="button" onClick={() => onChange({ ...form, hostIds: form.hostIds.filter((hostId) => hostId !== id) })} className="text-xs font-medium text-neutral-500 hover:text-red-600">{t("resend.remove")}</button>}</div>; })}</div>
@@ -84,6 +130,7 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 					</div> : <button type="button" onClick={() => toggle("confirmation")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><Mail className="h-4 w-4" />{form.confirmationSubject || form.confirmationBody ? t("booking.editor.confirmationCustom") : t("booking.editor.confirmationDefault")}</button>}
 				</section>
 			</div>
+			<AvailabilityYearDialog open={calendarOpen} onOpenChange={setCalendarOpen} eventId={editingId} form={form} currentUserId={currentUserId} onChange={onChange} />
 			<div className="relative flex shrink-0 items-center justify-end gap-2 bg-white px-4 py-3">{editingId && <div className="relative"><Button type="button" variant="outline" onClick={() => setMoreOpen((value) => !value)} className="h-9 rounded-full px-3"><MoreHorizontal className="h-4 w-4" />{t("booking.editor.more")}</Button>{moreOpen && <div className="absolute bottom-full right-0 z-20 mb-2 w-40 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg"><button type="button" onClick={() => { setMoreOpen(false); onToggleEnabled(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-neutral-100">{form.enabled ? t("booking.turnOff") : t("booking.turnOn")}</button><button type="button" onClick={() => { setMoreOpen(false); onDelete(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">{t("common.delete")}</button></div>}</div>}<Button type="button" variant="ghost" disabled={saving} onClick={onClose} className="h-9 rounded-full px-4">{t("common.cancel")}</Button><Button type="button" disabled={saving} onClick={onSave} className="h-9 rounded-full px-4">{saving ? t("common.saving") : editingId ? t("settings.mailbox.saveChanges") : t("booking.editor.create")}</Button></div>
 		</div>
 	</aside>;

@@ -5,7 +5,7 @@ import { confirmDestructive } from "@/components/ui/confirm-dialog";
 import Link from "next/link";
 import { mobilePrimaryActionClass } from "@/components/page-header-utils";
 import clsx from "clsx";
-import { CalendarDays, Check, Clock3, Copy, ExternalLink, MapPin, MoreHorizontal, Plus } from "@/components/icons";
+import { Ban, CalendarDays, Check, Clock3, Copy, ExternalLink, MapPin, MoreHorizontal, Plus } from "@/components/icons";
 import toast, { Toaster } from "react-hot-toast";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { useSidebar } from "@/components/sidebar-state";
 import { UpcomingSidebar } from "../upcoming-sidebar";
 import { BookingEditor } from "./booking-editor";
 import { BookingListSkeleton } from "./booking-list-skeleton";
+import { UnavailableTimesDialog } from "./unavailable-times";
 import { visibleBookingEvents } from "./default-events";
 import type { BookingEvent, BookingForm, BookingHost } from "./types";
 import { availabilityLabel, durationLabel, emptyBookingForm, formFromEvent } from "./utils";
@@ -36,6 +37,7 @@ export default function BookingsPage() {
 	const [saving, setSaving] = useState(false);
 	const [menuId, setMenuId] = useState<string | null>(null);
 	const [savingTemplateId, setSavingTemplateId] = useState<string | null>(null);
+	const [blocksOpen, setBlocksOpen] = useState(false);
 	const listEvents = visibleBookingEvents(events, currentUserId, getUserTimeZone());
 
 	useEffect(() => {
@@ -114,6 +116,7 @@ export default function BookingsPage() {
 
 	return <div className={clsx("flex h-full min-h-0 flex-col bg-[#f6f8fc] pl-3 max-md:pl-0 transition-[gap] duration-200 ease-in-out motion-reduce:transition-none lg:flex-row", minimal ? "gap-0" : "gap-3")}>
 		<Toaster position="bottom-left" />
+		<UnavailableTimesDialog open={blocksOpen} onOpenChange={setBlocksOpen} />
 		{loading && <RouteLoadingBarPortal />}
 		<UpcomingSidebar />
 		<section className="min-h-0 min-w-0 flex-1 overflow-hidden overscroll-contain max-md:rounded-t-3xl max-md:bg-white">
@@ -125,6 +128,8 @@ export default function BookingsPage() {
 							<div className="flex flex-wrap items-start justify-between gap-4 pb-6 max-md:flex-nowrap max-md:gap-2">
 								<div className="min-w-0"><h1 className="text-xl font-semibold text-neutral-900 md:text-3xl">{t("booking.title")}</h1><p className="mt-1 text-sm text-neutral-500">{t("booking.description")}</p></div>
 								<div className="flex shrink-0 items-center gap-2">
+
+									<Button type="button" variant="outline" onClick={() => setBlocksOpen(true)} className="h-9 rounded-full px-3"><Ban size={16} aria-hidden="true" />{t("booking.blocks.open")}</Button>
 
 									<Button asChild variant="ghost" className="w-10 max-md:-mr-2">
 										<Link href={`/c/${username}`} target="_blank" rel="noopener noreferrer" aria-label={t("booking.openPage", { name: username })} className="text-blue-700">

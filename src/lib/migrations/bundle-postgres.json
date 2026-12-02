@@ -597,6 +597,19 @@
         "CREATE TABLE \"jmap_query_cache\" (\n\t\"cache_key\" text PRIMARY KEY NOT NULL,\n\t\"scope\" text NOT NULL,\n\t\"seq\" bigint NOT NULL,\n\t\"value\" text NOT NULL,\n\t\"created_at\" bigint NOT NULL\n);",
         "CREATE INDEX \"jmap_query_cache_scope_seq_idx\" ON \"jmap_query_cache\" USING btree (\"scope\",\"seq\");"
       ]
+    },
+    {
+      "name": "0033_skinny_vengeance.sql",
+      "statements": [
+        "CREATE TABLE \"booking_blocks\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"user_id\" text NOT NULL,\n\t\"label\" text DEFAULT '' NOT NULL,\n\t\"time_zone\" text DEFAULT 'UTC' NOT NULL,\n\t\"start_date\" text NOT NULL,\n\t\"end_date\" text,\n\t\"all_day\" boolean DEFAULT true NOT NULL,\n\t\"start_time\" text,\n\t\"end_time\" text,\n\t\"repeat\" text DEFAULT 'none' NOT NULL,\n\t\"weekdays\" text DEFAULT '[]' NOT NULL,\n\t\"created_at\" bigint NOT NULL,\n\t\"updated_at\" bigint NOT NULL\n);",
+        "CREATE TABLE \"booking_date_overrides\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"event_id\" text NOT NULL,\n\t\"date\" text NOT NULL,\n\t\"time_ranges\" text DEFAULT '[]' NOT NULL,\n\t\"created_at\" bigint NOT NULL\n);",
+        "CREATE TABLE \"booking_event_rules\" (\n\t\"event_id\" text PRIMARY KEY NOT NULL,\n\t\"buffer_before_minutes\" bigint DEFAULT 0 NOT NULL,\n\t\"buffer_after_minutes\" bigint DEFAULT 0 NOT NULL,\n\t\"min_notice_minutes\" bigint DEFAULT 60 NOT NULL,\n\t\"max_days_ahead\" bigint DEFAULT 14 NOT NULL,\n\t\"max_per_day\" bigint,\n\t\"availability_mode\" text DEFAULT 'weekly' NOT NULL,\n\t\"updated_at\" bigint NOT NULL\n);",
+        "ALTER TABLE \"booking_blocks\" ADD CONSTRAINT \"booking_blocks_user_id_users_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE \"booking_date_overrides\" ADD CONSTRAINT \"booking_date_overrides_event_id_booking_events_id_fk\" FOREIGN KEY (\"event_id\") REFERENCES \"public\".\"booking_events\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE \"booking_event_rules\" ADD CONSTRAINT \"booking_event_rules_event_id_booking_events_id_fk\" FOREIGN KEY (\"event_id\") REFERENCES \"public\".\"booking_events\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX \"booking_blocks_user_idx\" ON \"booking_blocks\" USING btree (\"user_id\");",
+        "CREATE UNIQUE INDEX \"booking_date_overrides_event_date_idx\" ON \"booking_date_overrides\" USING btree (\"event_id\",\"date\");"
+      ]
     }
   ]
 }

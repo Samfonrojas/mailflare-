@@ -555,6 +555,18 @@
         "CREATE TABLE `jmap_query_cache` (\n\t`cache_key` varchar(191) NOT NULL,\n\t`scope` varchar(191) NOT NULL,\n\t`seq` bigint NOT NULL,\n\t`value` longtext NOT NULL,\n\t`created_at` bigint NOT NULL,\n\tCONSTRAINT `jmap_query_cache_cache_key` PRIMARY KEY(`cache_key`)\n);",
         "CREATE INDEX `jmap_query_cache_scope_seq_idx` ON `jmap_query_cache` (`scope`,`seq`);"
       ]
+    },
+    {
+      "name": "0033_sleepy_chameleon.sql",
+      "statements": [
+        "CREATE TABLE `booking_blocks` (\n\t`id` varchar(191) NOT NULL,\n\t`user_id` varchar(191) NOT NULL,\n\t`label` longtext NOT NULL DEFAULT (''),\n\t`time_zone` longtext NOT NULL DEFAULT ('UTC'),\n\t`start_date` longtext NOT NULL,\n\t`end_date` longtext,\n\t`all_day` boolean NOT NULL DEFAULT true,\n\t`start_time` longtext,\n\t`end_time` longtext,\n\t`repeat` varchar(64) NOT NULL DEFAULT 'none',\n\t`weekdays` longtext NOT NULL DEFAULT ('[]'),\n\t`created_at` bigint NOT NULL,\n\t`updated_at` bigint NOT NULL,\n\tCONSTRAINT `booking_blocks_id` PRIMARY KEY(`id`)\n);",
+        "CREATE TABLE `booking_date_overrides` (\n\t`id` varchar(191) NOT NULL,\n\t`event_id` varchar(191) NOT NULL,\n\t`date` varchar(191) NOT NULL,\n\t`time_ranges` longtext NOT NULL DEFAULT ('[]'),\n\t`created_at` bigint NOT NULL,\n\tCONSTRAINT `booking_date_overrides_id` PRIMARY KEY(`id`),\n\tCONSTRAINT `booking_date_overrides_event_date_idx` UNIQUE(`event_id`,`date`)\n);",
+        "CREATE TABLE `booking_event_rules` (\n\t`event_id` varchar(191) NOT NULL,\n\t`buffer_before_minutes` bigint NOT NULL DEFAULT 0,\n\t`buffer_after_minutes` bigint NOT NULL DEFAULT 0,\n\t`min_notice_minutes` bigint NOT NULL DEFAULT 60,\n\t`max_days_ahead` bigint NOT NULL DEFAULT 14,\n\t`max_per_day` bigint,\n\t`availability_mode` varchar(64) NOT NULL DEFAULT 'weekly',\n\t`updated_at` bigint NOT NULL,\n\tCONSTRAINT `booking_event_rules_event_id` PRIMARY KEY(`event_id`)\n);",
+        "ALTER TABLE `booking_blocks` ADD CONSTRAINT `booking_blocks_user_id_users_id_fk` FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE `booking_date_overrides` ADD CONSTRAINT `booking_date_overrides_event_id_booking_events_id_fk` FOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "ALTER TABLE `booking_event_rules` ADD CONSTRAINT `booking_event_rules_event_id_booking_events_id_fk` FOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX `booking_blocks_user_idx` ON `booking_blocks` (`user_id`);"
+      ]
     }
   ]
 }

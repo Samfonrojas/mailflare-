@@ -2021,7 +2021,7 @@
 	"public.availableTimes": ", {count}টি উপলব্ধ সময়",
 	"public.noTimesDay": ", কোনো উপলব্ধ সময় নেই",
 	"public.timeZone": "টাইম জোন",
-	"public.noTimes60": "পরের ৬০ দিনে কোনো সময় উপলব্ধ নেই।",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "এই তারিখে কোনো সময় উপলব্ধ নেই। হাইলাইট করা অন্য একটি তারিখ বেছে নিন।",
 	"public.listUnavailable": "এই বুকিং পৃষ্ঠা উপলব্ধ নেই।",
 	"public.bookMeeting": "একটি মিটিং বুক করুন",

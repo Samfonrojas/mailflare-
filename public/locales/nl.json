@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", {count} beschikbare tijden",
 	"public.noTimesDay": ", geen beschikbare tijden",
 	"public.timeZone": "Tijdzone",
-	"public.noTimes60": "Er zijn de komende 60 dagen geen tijden beschikbaar.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Op deze datum zijn geen tijden beschikbaar. Kies een andere gemarkeerde datum.",
 	"public.listUnavailable": "Deze boekingspagina is niet beschikbaar.",
 	"public.bookMeeting": "Boek een vergadering",

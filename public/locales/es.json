@@ -2034,7 +2034,7 @@
 	"public.availableTimes": ", {count} horarios disponibles",
 	"public.noTimesDay": ", sin horarios disponibles",
 	"public.timeZone": "Zona horaria",
-	"public.noTimes60": "No hay horarios disponibles en los próximos 60 días.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "No hay horarios disponibles en esta fecha. Elige otra fecha resaltada.",
 	"public.listUnavailable": "Esta página de reservas no está disponible.",
 	"public.bookMeeting": "Reservar una reunión",

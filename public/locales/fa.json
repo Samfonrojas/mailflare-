@@ -2023,7 +2023,7 @@
 	"public.availableTimes": "، {count} زمان در دسترس",
 	"public.noTimesDay": "، بدون زمان در دسترس",
 	"public.timeZone": "منطقه زمانی",
-	"public.noTimes60": "در ۶۰ روز آینده هیچ زمانی در دسترس نیست.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "در این تاریخ زمانی در دسترس نیست. تاریخ برجسته‌شده دیگری را انتخاب کنید.",
 	"public.listUnavailable": "این صفحه رزرو در دسترس نیست.",
 	"public.bookMeeting": "رزرو یک جلسه",

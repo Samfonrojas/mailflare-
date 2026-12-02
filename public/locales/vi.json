@@ -2012,7 +2012,7 @@
 	"public.availableTimes": ", có {count} khung giờ trống",
 	"public.noTimesDay": ", không có khung giờ trống",
 	"public.timeZone": "Múi giờ",
-	"public.noTimes60": "Không có giờ nào trống trong 60 ngày tới.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Không có giờ nào trống vào ngày này. Hãy chọn một ngày được tô sáng khác.",
 	"public.listUnavailable": "Trang đặt lịch hẹn này không khả dụng.",
 	"public.bookMeeting": "Đặt một cuộc họp",

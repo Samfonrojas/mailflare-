@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", {count} ਉਪਲਬਧ ਸਮੇਂ",
 	"public.noTimesDay": ", ਕੋਈ ਉਪਲਬਧ ਸਮਾਂ ਨਹੀਂ",
 	"public.timeZone": "ਸਮਾਂ ਖੇਤਰ",
-	"public.noTimes60": "ਅਗਲੇ 60 ਦਿਨਾਂ ਵਿੱਚ ਕੋਈ ਸਮਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "ਇਸ ਤਾਰੀਖ਼ ਨੂੰ ਕੋਈ ਸਮਾਂ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਕੋਈ ਹੋਰ ਉਭਾਰੀ ਤਾਰੀਖ਼ ਚੁਣੋ।",
 	"public.listUnavailable": "ਇਹ ਬੁਕਿੰਗ ਪੰਨਾ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
 	"public.bookMeeting": "ਇੱਕ ਮੀਟਿੰਗ ਬੁੱਕ ਕਰੋ",

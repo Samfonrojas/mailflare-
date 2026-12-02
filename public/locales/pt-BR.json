@@ -2034,7 +2034,7 @@
 	"public.availableTimes": ", {count} horários disponíveis",
 	"public.noTimesDay": ", sem horários disponíveis",
 	"public.timeZone": "Fuso horário",
-	"public.noTimes60": "Nenhum horário disponível nos próximos 60 dias.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Nenhum horário disponível nesta data. Escolha outra data destacada.",
 	"public.listUnavailable": "Esta página de agendamento não está disponível.",
 	"public.bookMeeting": "Agendar uma reunião",

@@ -2021,7 +2021,7 @@
 	"public.availableTimes": "، {count} دستیاب اوقات",
 	"public.noTimesDay": "، کوئی دستیاب وقت نہیں",
 	"public.timeZone": "ٹائم زون",
-	"public.noTimes60": "اگلے 60 دنوں میں کوئی وقت دستیاب نہیں۔",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "اس تاریخ پر کوئی وقت دستیاب نہیں۔ کوئی اور نمایاں تاریخ منتخب کریں۔",
 	"public.listUnavailable": "یہ بکنگ صفحہ دستیاب نہیں ہے۔",
 	"public.bookMeeting": "ملاقات بک کریں",

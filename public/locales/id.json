@@ -2012,7 +2012,7 @@
 	"public.availableTimes": ", {count} waktu tersedia",
 	"public.noTimesDay": ", tidak ada waktu tersedia",
 	"public.timeZone": "Zona waktu",
-	"public.noTimes60": "Tidak ada waktu tersedia dalam 60 hari ke depan.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Tidak ada waktu tersedia pada tanggal ini. Pilih tanggal lain yang disorot.",
 	"public.listUnavailable": "Halaman pemesanan ini tidak tersedia.",
 	"public.bookMeeting": "Pesan pertemuan",

@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", {count} ಲಭ್ಯ ಸಮಯಗಳು",
 	"public.noTimesDay": ", ಲಭ್ಯ ಸಮಯಗಳಿಲ್ಲ",
 	"public.timeZone": "ಸಮಯ ವಲಯ",
-	"public.noTimes60": "ಮುಂದಿನ 60 ದಿನಗಳಲ್ಲಿ ಯಾವುದೇ ಸಮಯಗಳು ಲಭ್ಯವಿಲ್ಲ.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "ಈ ದಿನಾಂಕದಲ್ಲಿ ಯಾವುದೇ ಸಮಯಗಳು ಲಭ್ಯವಿಲ್ಲ. ಹೈಲೈಟ್ ಮಾಡಿದ ಇನ್ನೊಂದು ದಿನಾಂಕವನ್ನು ಆರಿಸಿ.",
 	"public.listUnavailable": "ಈ ಬುಕಿಂಗ್ ಪುಟ ಲಭ್ಯವಿಲ್ಲ.",
 	"public.bookMeeting": "ಸಭೆ ಬುಕ್ ಮಾಡಿ",

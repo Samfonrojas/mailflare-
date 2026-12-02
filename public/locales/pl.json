@@ -2045,7 +2045,7 @@
 	"public.availableTimes": ", dostępne terminy: {count}",
 	"public.noTimesDay": ", brak dostępnych terminów",
 	"public.timeZone": "Strefa czasowa",
-	"public.noTimes60": "Brak dostępnych terminów w ciągu najbliższych 60 dni.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "W tym dniu nie ma dostępnych terminów. Wybierz inną wyróżnioną datę.",
 	"public.listUnavailable": "Ta strona rezerwacji jest niedostępna.",
 	"public.bookMeeting": "Zarezerwuj spotkanie",

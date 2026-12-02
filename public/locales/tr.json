@@ -1966,7 +1966,7 @@
 	"public.availableTimes": ", {count} müsait saat",
 	"public.noTimesDay": ", müsait saat yok",
 	"public.timeZone": "Saat dilimi",
-	"public.noTimes60": "Önümüzdeki 60 günde müsait saat yok.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Bu tarihte müsait saat yok. Vurgulanan başka bir tarih seçin.",
 	"public.listUnavailable": "Bu randevu sayfası kullanılamıyor.",
 	"public.bookMeeting": "Toplantı planla",

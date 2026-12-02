@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", {count} ലഭ്യമായ സമയങ്ങൾ",
 	"public.noTimesDay": ", ലഭ്യമായ സമയങ്ങളില്ല",
 	"public.timeZone": "സമയമേഖല",
-	"public.noTimes60": "അടുത്ത 60 ദിവസത്തിൽ സമയങ്ങളൊന്നും ലഭ്യമല്ല.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "ഈ തീയതിയിൽ സമയങ്ങളൊന്നും ലഭ്യമല്ല. ഹൈലൈറ്റ് ചെയ്ത മറ്റൊരു തീയതി തിരഞ്ഞെടുക്കുക.",
 	"public.listUnavailable": "ഈ ബുക്കിംഗ് പേജ് ലഭ്യമല്ല.",
 	"public.bookMeeting": "ഒരു മീറ്റിംഗ് ബുക്ക് ചെയ്യുക",

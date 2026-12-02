@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", nyakati {count} zinapatikana",
 	"public.noTimesDay": ", hakuna nyakati zinazopatikana",
 	"public.timeZone": "Saa za eneo",
-	"public.noTimes60": "Hakuna nyakati zinazopatikana katika siku 60 zijazo.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Hakuna nyakati zinazopatikana tarehe hii. Chagua tarehe nyingine iliyoangaziwa.",
 	"public.listUnavailable": "Ukurasa huu wa miadi haupatikani.",
 	"public.bookMeeting": "Panga mkutano",

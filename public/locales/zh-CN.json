@@ -2012,7 +2012,7 @@
 	"public.availableTimes": "，有 {count} 个可预约时间",
 	"public.noTimesDay": "，没有可预约的时间",
 	"public.timeZone": "时区",
-	"public.noTimes60": "未来 60 天内没有可预约的时间。",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "此日期没有可预约的时间。请选择另一个高亮显示的日期。",
 	"public.listUnavailable": "此预约页面不可用。",
 	"public.bookMeeting": "预约会议",

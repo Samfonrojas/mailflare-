@@ -2045,7 +2045,7 @@
 	"public.availableTimes": ", доступних проміжків: {count}",
 	"public.noTimesDay": ", немає доступних проміжків",
 	"public.timeZone": "Часовий пояс",
-	"public.noTimes60": "У найближчі 60 днів немає доступного часу.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "На цю дату немає доступного часу. Виберіть іншу виділену дату.",
 	"public.listUnavailable": "Ця сторінка бронювання недоступна.",
 	"public.bookMeeting": "Забронювати зустріч",

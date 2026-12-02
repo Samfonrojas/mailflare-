@@ -2045,7 +2045,7 @@
 	"public.availableTimes": ", доступно времени: {count}",
 	"public.noTimesDay": ", нет доступного времени",
 	"public.timeZone": "Часовой пояс",
-	"public.noTimes60": "В ближайшие 60 дней нет доступного времени.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "На эту дату нет доступного времени. Выберите другую выделенную дату.",
 	"public.listUnavailable": "Эта страница бронирования недоступна.",
 	"public.bookMeeting": "Забронировать встречу",

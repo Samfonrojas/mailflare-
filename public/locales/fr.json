@@ -2034,7 +2034,7 @@
 	"public.availableTimes": ", {count} créneaux disponibles",
 	"public.noTimesDay": ", aucun créneau disponible",
 	"public.timeZone": "Fuseau horaire",
-	"public.noTimes60": "Aucun créneau n'est disponible dans les 60 prochains jours.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Aucun créneau n'est disponible à cette date. Choisissez une autre date en surbrillance.",
 	"public.listUnavailable": "Cette page de réservation n'est pas disponible.",
 	"public.bookMeeting": "Réserver une réunion",

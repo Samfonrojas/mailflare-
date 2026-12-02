@@ -2073,7 +2073,7 @@
 	"public.availableTimes": ", {count} available times",
 	"public.noTimesDay": ", no available times",
 	"public.timeZone": "Time zone",
-	"public.noTimes60": "No times are available in the next 60 days.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "No times are available on this date. Choose another highlighted date.",
 	"public.listUnavailable": "This booking page is unavailable.",
 	"public.bookMeeting": "Book a meeting",

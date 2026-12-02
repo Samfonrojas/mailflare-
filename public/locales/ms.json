@@ -2022,7 +2022,7 @@
 	"public.availableTimes": ", {count} masa tersedia",
 	"public.noTimesDay": ", tiada masa tersedia",
 	"public.timeZone": "Zon waktu",
-	"public.noTimes60": "Tiada masa tersedia dalam 60 hari akan datang.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Tiada masa tersedia pada tarikh ini. Pilih tarikh lain yang diserlahkan.",
 	"public.listUnavailable": "Halaman tempahan ini tidak tersedia.",
 	"public.bookMeeting": "Tempah mesyuarat",

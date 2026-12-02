@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", {count} நேரங்கள் கிடைக்கின்றன",
 	"public.noTimesDay": ", கிடைக்கும் நேரங்கள் இல்லை",
 	"public.timeZone": "நேர மண்டலம்",
-	"public.noTimes60": "அடுத்த 60 நாட்களில் கிடைக்கும் நேரங்கள் இல்லை.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "இந்தத் தேதியில் கிடைக்கும் நேரங்கள் இல்லை. சிறப்பிக்கப்பட்ட வேறு தேதியைத் தேர்வுசெய்யவும்.",
 	"public.listUnavailable": "இந்த முன்பதிவுப் பக்கம் கிடைக்கவில்லை.",
 	"public.bookMeeting": "சந்திப்பை முன்பதிவு செய்",

@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", lokuta {count} suna samuwa",
 	"public.noTimesDay": ", babu lokutan da suke samuwa",
 	"public.timeZone": "Yankin lokaci",
-	"public.noTimes60": "Babu lokutan da suke samuwa a kwanaki 60 masu zuwa.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "Babu lokutan da suke samuwa a wannan rana. Zaɓi wata ranar da aka haskaka.",
 	"public.listUnavailable": "Wannan shafin ajiyar wuri ba ya samuwa.",
 	"public.bookMeeting": "Yi ajiyar taro",

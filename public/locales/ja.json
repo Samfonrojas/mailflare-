@@ -2012,7 +2012,7 @@
 	"public.availableTimes": "、予約可能な時間 {count} 件",
 	"public.noTimesDay": "、予約可能な時間なし",
 	"public.timeZone": "タイムゾーン",
-	"public.noTimes60": "今後 60 日間に予約可能な時間はありません。",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "この日付に予約可能な時間はありません。ほかのハイライトされた日付を選択してください。",
 	"public.listUnavailable": "この予約ページは利用できません。",
 	"public.bookMeeting": "会議を予約",

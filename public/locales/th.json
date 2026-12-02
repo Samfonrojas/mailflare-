@@ -2022,7 +2022,7 @@
 	"public.availableTimes": ", มีเวลาว่าง {count} ช่วง",
 	"public.noTimesDay": ", ไม่มีเวลาว่าง",
 	"public.timeZone": "เขตเวลา",
-	"public.noTimes60": "ไม่มีเวลาว่างใน 60 วันข้างหน้า",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "ไม่มีเวลาว่างในวันที่นี้ เลือกวันที่อื่นที่ไฮไลต์ไว้",
 	"public.listUnavailable": "หน้าการจองนี้ไม่พร้อมใช้งาน",
 	"public.bookMeeting": "จองการประชุม",

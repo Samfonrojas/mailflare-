@@ -2021,7 +2021,7 @@
 	"public.availableTimes": ", {count} అందుబాటులో ఉన్న సమయాలు",
 	"public.noTimesDay": ", అందుబాటులో సమయాలు లేవు",
 	"public.timeZone": "టైమ్ జోన్",
-	"public.noTimes60": "తదుపరి 60 రోజుల్లో సమయాలు అందుబాటులో లేవు.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "ఈ తేదీన సమయాలు అందుబాటులో లేవు. హైలైట్ చేసిన మరొక తేదీని ఎంచుకోండి.",
 	"public.listUnavailable": "ఈ బుకింగ్ పేజీ అందుబాటులో లేదు.",
 	"public.bookMeeting": "సమావేశాన్ని బుక్ చేయండి",

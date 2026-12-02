@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", ලබාගත හැකි වේලාවන් {count}",
 	"public.noTimesDay": ", ලබාගත හැකි වේලාවන් නැත",
 	"public.timeZone": "වේලා කලාපය",
-	"public.noTimes60": "ඉදිරි දින 60 තුළ ලබාගත හැකි වේලාවන් නොමැත.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "මෙම දිනයේ ලබාගත හැකි වේලාවන් නොමැත. උද්දීපනය කළ වෙනත් දිනයක් තෝරන්න.",
 	"public.listUnavailable": "මෙම වෙන් කිරීමේ පිටුව ලබාගත නොහැක.",
 	"public.bookMeeting": "රැස්වීමක් වෙන් කරන්න",

@@ -2067,7 +2067,7 @@
 	"public.availableTimes": "، {count} أوقات متاحة",
 	"public.noTimesDay": "، لا توجد أوقات متاحة",
 	"public.timeZone": "المنطقة الزمنية",
-	"public.noTimes60": "لا توجد أوقات متاحة خلال الأيام الـ 60 القادمة.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "لا توجد أوقات متاحة في هذا التاريخ. اختر تاريخًا آخر مميّزًا.",
 	"public.listUnavailable": "صفحة الحجز هذه غير متاحة.",
 	"public.bookMeeting": "حجز اجتماع",

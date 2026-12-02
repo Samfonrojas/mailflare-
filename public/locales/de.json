@@ -2023,7 +2023,7 @@
 	"public.availableTimes": ", {count} verfügbare Zeiten",
 	"public.noTimesDay": ", keine verfügbaren Zeiten",
 	"public.timeZone": "Zeitzone",
-	"public.noTimes60": "In den nächsten 60 Tagen sind keine Zeiten verfügbar.",
+	"public.noTimes60": "No times are available in the booking window.",
 	"public.noTimesDate": "An diesem Datum sind keine Zeiten verfügbar. Wählen Sie ein anderes hervorgehobenes Datum.",
 	"public.listUnavailable": "Diese Buchungsseite ist nicht verfügbar.",
 	"public.bookMeeting": "Besprechung buchen",

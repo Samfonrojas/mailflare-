@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import { calendarEvents } from "@/db/schema";
 import { newId } from "@/lib/ids";
@@ -34,16 +34,20 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 	if (blockConflicts(blocks, new Date(startsAt), new Date(endsAt))) return false;
 	const conflictStart = startSeconds - rules.bufferBeforeMinutes * 60;
 	const conflictEnd = endSeconds + rules.bufferAfterMinutes * 60;
-	const requested = sql.join(hostIds.map((id) => sql`select ${id} as host_id, ${newId("evt")} as event_id`), sql` union all `);
+	const eventIds = hostIds.map(() => newId("evt"));
+	const requested = sql.join(hostIds.map((id, index) => sql`select ${id} as host_id, ${eventIds[index]} as event_id`), sql` union all `);
 	const hostList = sql.join(hostIds.map((id) => sql`${id}`), sql`, `);
 	const columns = sql.join(COLUMNS.map((name) => sql.identifier(name)), sql`, `);
 	const description = [`Booked by ${guestName} (${guestEmail})`, notes, event.id ? bookingMarker(event.id) : ""].filter(Boolean).join("\n\n");
-	const result = await db.run(sql`insert into ${calendarEvents} (${columns})
+	await db.run(sql`insert into ${calendarEvents} (${columns})
 		select requested_hosts.event_id, requested_hosts.host_id, null, ${`${event.name} with ${guestName}`}, ${description}, ${event.location},
 			${JSON.stringify([guestEmail, ...guestEmails])}, ${event.color}, 'none', '[]', '[]', ${event.timeZone}, ${startSeconds}, ${endSeconds}, ${nowSeconds}, ${nowSeconds}
 		from (${requested}) requested_hosts
 		where (select count(*) from ${calendarEvents} busy where busy.${sql.identifier("user_id")} in (${hostList}) and busy.${sql.identifier("repeat")} = 'none'
 			and (busy.${sql.identifier("response_status")} is null or busy.${sql.identifier("response_status")} <> 'needs-action')
 			and busy.${sql.identifier("starts_at")} < ${conflictEnd} and busy.${sql.identifier("ends_at")} > ${conflictStart}) = 0`);
-	return (result as unknown as { meta: { changes: number } }).meta.changes === hostIds.length;
+	// Count the rows this call wrote instead of trusting `meta.changes`: D1 also counts the rows the
+	// `dav_changes_calendar_events_ai` trigger inserts, so a successful booking reported twice the host count.
+	const written = await db.select({ id: calendarEvents.id }).from(calendarEvents).where(inArray(calendarEvents.id, eventIds));
+	return written.length === hostIds.length;
 }

@@ -16,8 +16,8 @@ type SectionProps = {
 };
 
 const sectionClass = "border-b border-line px-5 py-5";
-const headingClass = "h-auto w-full justify-between gap-3 rounded-none px-0 py-0 text-left text-base font-semibold text-fg hover:bg-transparent";
-const summaryClass = "mt-2 h-auto w-full justify-start gap-2 rounded-none px-0 py-0 text-left text-sm font-normal text-fg-muted hover:bg-transparent";
+const headingClass = "h-auto min-h-11 w-full justify-between gap-3 rounded-none px-0 py-1 text-left text-base font-semibold text-fg hover:bg-transparent lg:min-h-0 lg:py-0";
+const summaryClass = "mt-2 h-auto min-h-11 w-full justify-start gap-2 rounded-none px-0 py-1 text-left text-sm font-normal text-fg-muted hover:bg-transparent lg:min-h-0 lg:py-0";
 
 function SectionHeading({ open, label, onClick }: { open: boolean; label: string; onClick: () => void }) {
 	return <Button type="button" variant="ghost" onClick={onClick} aria-expanded={open} className={headingClass}>
@@ -41,12 +41,12 @@ export function BookingRulesSection({ form, activeSection, onToggle, onChange }:
 					<option value="explicit">{t("booking.editor.modeExplicit")}</option>
 				</Select>
 			</Field>
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<Field label={t("booking.editor.bufferBefore")} htmlFor="booking-rule-buffer-before" hint={t("booking.editor.minutes")}><Input id="booking-rule-buffer-before" type="number" min={0} max={240} step={5} value={form.bufferBeforeMinutes} onChange={(event) => onChange({ ...form, bufferBeforeMinutes: Number(event.target.value) })} /></Field>
 				<Field label={t("booking.editor.bufferAfter")} htmlFor="booking-rule-buffer-after" hint={t("booking.editor.minutes")}><Input id="booking-rule-buffer-after" type="number" min={0} max={240} step={5} value={form.bufferAfterMinutes} onChange={(event) => onChange({ ...form, bufferAfterMinutes: Number(event.target.value) })} /></Field>
 			</div>
 			<p className="-mt-2 text-xs text-fg-muted">{t("booking.editor.bufferHint")}</p>
-			<div className="grid grid-cols-2 gap-3">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<Field label={t("booking.editor.minNotice")} htmlFor="booking-rule-notice" hint={t("booking.editor.minutes")}><Input id="booking-rule-notice" type="number" min={0} max={10080} step={15} value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })} /></Field>
 				<Field label={t("booking.editor.maxDaysAhead")} htmlFor="booking-rule-ahead" hint={t("booking.editor.days")}><Input id="booking-rule-ahead" type="number" min={1} max={365} value={form.maxDaysAhead} onChange={(event) => onChange({ ...form, maxDaysAhead: Number(event.target.value) })} /></Field>
 			</div>
@@ -84,18 +84,18 @@ export function BookingDateOverridesSection({ form, activeSection, onToggle, onC
 						<span className="block font-medium text-fg">{override.date}</span>
 						<span className="block text-xs text-fg-muted">{override.timeRanges.length ? override.timeRanges.map((range) => `${range.startTime}–${range.endTime}`).join(", ") : t("booking.editor.overrideClosed")}</span>
 					</span>
-					<IconButton aria-label={t("booking.editor.removeOverride", { date: override.date })} onClick={() => onChange({ ...form, dateOverrides: form.dateOverrides.filter((item) => item.date !== override.date) })}><Trash2 className="h-4 w-4" /></IconButton>
+					<IconButton aria-label={t("booking.editor.removeOverride", { date: override.date })} onClick={() => onChange({ ...form, dateOverrides: form.dateOverrides.filter((item) => item.date !== override.date) })} className="inline-flex h-11 w-11 shrink-0 items-center justify-center lg:h-8 lg:w-8"><Trash2 className="h-4 w-4" /></IconButton>
 				</div>)}</div>}
-			<div className="grid grid-cols-3 gap-2">
-				<Field label={t("booking.editor.overrideDate")} htmlFor="booking-override-date" spacing="sm"><Input id="booking-override-date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setError(""); }} /></Field>
-				<Field label={t("booking.editor.overrideFrom")} htmlFor="booking-override-from" spacing="sm"><Input id="booking-override-from" type="time" step={900} value={from} onChange={(event) => setFrom(event.target.value)} /></Field>
-				<Field label={t("booking.editor.overrideTo")} htmlFor="booking-override-to" spacing="sm"><Input id="booking-override-to" type="time" step={900} value={to} onChange={(event) => setTo(event.target.value)} /></Field>
+			<div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+				<Field label={t("booking.editor.overrideDate")} htmlFor="booking-override-date" spacing="sm" className="min-w-0"><Input id="booking-override-date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setError(""); }} /></Field>
+				<Field label={t("booking.editor.overrideFrom")} htmlFor="booking-override-from" spacing="sm" className="min-w-0"><Input id="booking-override-from" type="time" step={900} value={from} onChange={(event) => setFrom(event.target.value)} /></Field>
+				<Field label={t("booking.editor.overrideTo")} htmlFor="booking-override-to" spacing="sm" className="min-w-0"><Input id="booking-override-to" type="time" step={900} value={to} onChange={(event) => setTo(event.target.value)} /></Field>
 			</div>
 			{error && <Alert tone="danger" role="alert">{error}</Alert>}
 			<div className="flex flex-wrap gap-2">
-				<Button type="button" variant="outline" size="sm" onClick={() => add(false)}>{t("booking.editor.addOverride")}</Button>
-				<Button type="button" variant="ghost" size="sm" onClick={() => add(true)}>{t("booking.editor.overrideClosed")}</Button>
-				<Button type="button" variant="ghost" size="sm" onClick={onOpenCalendar}><CalendarDays className="h-4 w-4" />{t("booking.year.open")}</Button>
+				<Button type="button" variant="outline" size="sm" className="h-11 lg:h-8" onClick={() => add(false)}>{t("booking.editor.addOverride")}</Button>
+				<Button type="button" variant="ghost" size="sm" className="h-11 lg:h-8" onClick={() => add(true)}>{t("booking.editor.overrideClosed")}</Button>
+				<Button type="button" variant="ghost" size="sm" className="h-11 lg:h-8" onClick={onOpenCalendar}><CalendarDays className="h-4 w-4" />{t("booking.year.open")}</Button>
 			</div>
 		</div> : <Button type="button" variant="ghost" onClick={() => onToggle("overrides")} className={summaryClass}><CalendarDays className="h-4 w-4 shrink-0" />{form.dateOverrides.length ? `${t("booking.editor.overrides")}: ${form.dateOverrides.length}` : t("booking.editor.overridesNone")}</Button>}
 	</section>;

@@ -247,7 +247,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 	}
 
 	return <Dialog open={open} onOpenChange={onOpenChange}>
-		<DialogContent className="w-[min(1120px,calc(100vw-32px))] max-w-none">
+		<DialogContent className="w-full max-w-none max-h-dvh rounded-none p-4 overflow-y-auto sm:w-[min(1120px,calc(100vw-32px))] sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:p-6" closeClassName="flex min-h-11 min-w-11 items-center justify-center right-2 top-2 lg:min-h-0 lg:min-w-0 lg:right-4 lg:top-4 lg:p-1">
 			<DialogHeader>
 				<DialogTitle>{t("booking.year.title")}</DialogTitle>
 				<DialogDescription>{t("booking.year.description")}</DialogDescription>
@@ -255,34 +255,34 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 			{error && <Alert tone="danger" role="alert" className="mb-4">{error}</Alert>}
 			<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 				<div className="flex items-center gap-2">
-					<Button type="button" variant="outline" size="sm" aria-label={t("booking.year.prevYear")} onClick={() => setYear((value) => value - 1)}><ChevronLeft className="h-4 w-4" /></Button>
+					<Button type="button" variant="outline" size="sm" aria-label={t("booking.year.prevYear")} onClick={() => setYear((value) => value - 1)} className="h-11 w-11 p-0 lg:h-8 lg:w-auto lg:px-3"><ChevronLeft className="h-4 w-4" /></Button>
 					<span className="min-w-16 text-center text-sm font-semibold text-fg">{year}</span>
-					<Button type="button" variant="outline" size="sm" aria-label={t("booking.year.nextYear")} onClick={() => setYear((value) => value + 1)}><ChevronRight className="h-4 w-4" /></Button>
+					<Button type="button" variant="outline" size="sm" aria-label={t("booking.year.nextYear")} onClick={() => setYear((value) => value + 1)} className="h-11 w-11 p-0 lg:h-8 lg:w-auto lg:px-3"><ChevronRight className="h-4 w-4" /></Button>
 				</div>
 				<div className="flex flex-wrap gap-x-4 gap-y-1">{LEGEND.map((item) => <span key={item.status} className="inline-flex items-center gap-1.5 text-xs text-fg-muted"><span className={`h-2.5 w-2.5 rounded-full ${DOT_CLASSES[item.status]}`} />{t(item.key)}</span>)}</div>
 			</div>
-			<div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				{Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`).map((month) => <section key={month} className="rounded-xl border border-line p-3">
 					<h3 className="mb-2 text-sm font-semibold text-fg">{new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`))}</h3>
 					<div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">{WEEKLY_HEADERS.map((weekday) => <span key={weekday} aria-hidden="true">{narrowWeekday(weekday)}</span>)}</div>
-					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={selected.includes(date)} aria-label={`${date}, ${t(STATUS_LABELS[statusFor(date)])}`} onClick={(event) => select(date, event.shiftKey)} className={`h-8 w-full min-w-0 rounded-md p-0 text-xs font-medium ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""} ${date === today ? "underline underline-offset-2" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
+					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={selected.includes(date)} aria-label={`${date}, ${t(STATUS_LABELS[statusFor(date)])}`} onClick={(event) => select(date, event.shiftKey)} className={`h-11 w-full min-w-0 rounded-md p-0 text-xs font-medium sm:h-9 xl:h-8 ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""} ${date === today ? "underline underline-offset-2" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
 				</section>)}
 			</div>
 			{selected.length > 0 && <div className="mt-5 rounded-2xl border border-line p-4">
 				<p className="text-sm font-medium text-fg">{t("booking.year.selected", { count: selected.length })}</p>
 				{!eventId && <p className="mt-1 text-xs text-fg-muted">{t("booking.year.noEvent")}</p>}
 				<div className="mt-3 flex flex-wrap gap-2">
-					<Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void markNotWorking()}>{t("booking.year.markNotWorking")}</Button>
-					<Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void clearBlocks()}>{t("booking.year.clearBlock")}</Button>
-					<Button type="button" variant="outline" size="sm" disabled={!eventId} onClick={() => setHoursOpen(true)}>{t("booking.year.setHours")}</Button>
-					<Button type="button" variant="outline" size="sm" disabled={!eventId} onClick={() => applyOverrides([])}>{t("booking.year.closeDay")}</Button>
-					<Button type="button" variant="ghost" size="sm" disabled={!eventId} onClick={useWeeklyHours}>{t("booking.year.useWeekly")}</Button>
+					<Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void markNotWorking()} className="h-11 lg:h-8">{t("booking.year.markNotWorking")}</Button>
+					<Button type="button" variant="outline" size="sm" disabled={saving} onClick={() => void clearBlocks()} className="h-11 lg:h-8">{t("booking.year.clearBlock")}</Button>
+					<Button type="button" variant="outline" size="sm" disabled={!eventId} onClick={() => setHoursOpen(true)} className="h-11 lg:h-8">{t("booking.year.setHours")}</Button>
+					<Button type="button" variant="outline" size="sm" disabled={!eventId} onClick={() => applyOverrides([])} className="h-11 lg:h-8">{t("booking.year.closeDay")}</Button>
+					<Button type="button" variant="ghost" size="sm" disabled={!eventId} onClick={useWeeklyHours} className="h-11 lg:h-8">{t("booking.year.useWeekly")}</Button>
 				</div>
-				{hoursOpen && <div className="mt-3 flex flex-wrap items-end gap-2">
+				{hoursOpen && <div className="mt-3 grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-end">
 					<Field label={t("booking.year.from")} htmlFor="booking-year-from" spacing="sm"><Input id="booking-year-from" type="time" step={900} value={from} onChange={(event) => setFrom(event.target.value)} /></Field>
 					<Field label={t("booking.year.to")} htmlFor="booking-year-to" spacing="sm"><Input id="booking-year-to" type="time" step={900} value={to} onChange={(event) => setTo(event.target.value)} /></Field>
-					<Button type="button" size="sm" disabled={to <= from} onClick={() => applyOverrides([{ startTime: from, endTime: to }])}>{t("booking.year.apply")}</Button>
-					<Button type="button" variant="ghost" size="sm" onClick={() => setHoursOpen(false)}>{t("booking.year.cancel")}</Button>
+					<Button type="button" size="sm" disabled={to <= from} onClick={() => applyOverrides([{ startTime: from, endTime: to }])} className="h-11 lg:h-8">{t("booking.year.apply")}</Button>
+					<Button type="button" variant="ghost" size="sm" onClick={() => setHoursOpen(false)} className="h-11 lg:h-8">{t("booking.year.cancel")}</Button>
 				</div>}
 				<p className="mt-3 text-xs text-fg-muted">{t("booking.year.hint")}</p>
 			</div>}

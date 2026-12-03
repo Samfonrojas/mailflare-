@@ -114,7 +114,7 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 	const canSave = !!startDate && (allDay || (!!startTime && !!endTime && endTime > startTime)) && (repeat === "none" || weekdays.length > 0);
 
 	return <Dialog open={open} onOpenChange={handleOpenChange}>
-		<DialogContent className="w-[min(640px,calc(100vw-32px))]">
+		<DialogContent className="w-full max-w-none max-h-dvh rounded-none p-4 overflow-y-auto sm:w-[min(640px,calc(100vw-32px))] sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:p-6" closeClassName="flex min-h-11 min-w-11 items-center justify-center right-2 top-2 lg:min-h-0 lg:min-w-0 lg:right-4 lg:top-4 lg:p-1">
 			<DialogHeader>
 				<DialogTitle>{t("booking.blocks.title")}</DialogTitle>
 				<DialogDescription>{t("booking.blocks.description")}</DialogDescription>
@@ -125,34 +125,34 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 					<Ban className="h-4 w-4 shrink-0 text-fg-muted" />
 					<div className="min-w-0 flex-1">
 						<p className="truncate text-sm font-medium text-fg">{block.label || (block.allDay ? t("booking.blocks.allDay") : `${block.startTime}–${block.endTime}`)}</p>
-						<p className="text-xs text-fg-muted">
+						<p className="break-words text-xs text-fg-muted">
 							{block.startDate}{block.endDate && block.endDate !== block.startDate ? ` – ${block.endDate}` : ""}{!block.allDay && block.startTime && block.endTime ? ` · ${block.startTime}–${block.endTime}` : ""}{block.repeat === "weekly" ? ` · ${block.weekdays.map((day) => t(`calendar.weekdayShort.${day}` as TranslationKey)).join(", ")}` : ""}{!block.endDate ? ` · ${t("booking.blocks.forever")}` : ""} · {block.timeZone}
 						</p>
 					</div>
-					<IconButton aria-label={t("booking.blocks.delete")} onClick={() => void remove(block)}><Trash2 className="h-4 w-4" /></IconButton>
+					<IconButton aria-label={t("booking.blocks.delete")} onClick={() => void remove(block)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center lg:h-8 lg:w-8"><Trash2 className="h-4 w-4" /></IconButton>
 				</div>)}
 			</div>
-			<div className="mt-5 space-y-4 rounded-2xl border border-line p-4">
+			<div className="mt-5 space-y-4 rounded-2xl border border-line p-3 sm:p-4">
 				<Field label={t("booking.blocks.label")} htmlFor="booking-block-label"><Input id="booking-block-label" value={label} onChange={(event) => setLabel(event.target.value)} placeholder={t("booking.blocks.labelPlaceholder")} maxLength={120} /></Field>
-				<div className="grid gap-3 sm:grid-cols-2">
+				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Field label={t("booking.blocks.startDate")} htmlFor="booking-block-start"><Input id="booking-block-start" type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} /></Field>
 					<Field label={t("booking.blocks.endDate")} htmlFor="booking-block-end"><Input id="booking-block-end" type="date" value={endDate} min={startDate} onChange={(event) => setEndDate(event.target.value)} /></Field>
 				</div>
-				<div className="flex items-center justify-between gap-3 rounded-lg bg-surface-subtle px-3 py-2">
+				<div className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-surface-subtle px-3 py-2">
 					<span className="text-sm font-medium text-fg-body">{t("booking.blocks.allDay")}</span>
 					<Switch checked={allDay} onCheckedChange={setAllDay} aria-label={t("booking.blocks.allDay")} />
 				</div>
-				{!allDay && <div className="grid gap-3 sm:grid-cols-2">
+				{!allDay && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<Field label={t("booking.blocks.from")} htmlFor="booking-block-from"><Input id="booking-block-from" type="time" step={900} value={startTime} onChange={(event) => setStartTime(event.target.value)} /></Field>
 					<Field label={t("booking.blocks.to")} htmlFor="booking-block-to"><Input id="booking-block-to" type="time" step={900} value={endTime} onChange={(event) => setEndTime(event.target.value)} /></Field>
 				</div>}
 				<Field label={t("booking.blocks.repeat")} htmlFor="booking-block-repeat"><Select id="booking-block-repeat" value={repeat} onChange={(event) => setRepeat(event.target.value === "weekly" ? "weekly" : "none")}><option value="none">{t("booking.blocks.repeatNone")}</option><option value="weekly">{t("booking.blocks.repeatWeekly")}</option></Select></Field>
 				{repeat === "weekly" && <div>
 					<p className="text-sm font-medium text-fg-body">{t("booking.blocks.weekdays")}</p>
-					<div className="mt-2 flex flex-wrap gap-1.5">{WEEKDAYS.map((day) => <Button key={day} type="button" size="sm" variant={weekdays.includes(day) ? "default" : "outline"} aria-pressed={weekdays.includes(day)} onClick={() => setWeekdays((current) => current.includes(day) ? current.filter((value) => value !== day) : [...current, day].sort())}>{t(`calendar.weekdayShort.${day}` as TranslationKey)}</Button>)}</div>
+					<div className="mt-2 flex flex-wrap gap-1.5">{WEEKDAYS.map((day) => <Button key={day} type="button" size="sm" variant={weekdays.includes(day) ? "default" : "outline"} aria-pressed={weekdays.includes(day)} onClick={() => setWeekdays((current) => current.includes(day) ? current.filter((value) => value !== day) : [...current, day].sort())} className="h-11 min-w-11 lg:h-8 lg:min-w-0">{t(`calendar.weekdayShort.${day}` as TranslationKey)}</Button>)}</div>
 					<p className="mt-1 text-xs text-fg-muted">{t("booking.blocks.forever")}</p>
 				</div>}
-				<Button type="button" disabled={!canSave || saving} onClick={() => void save()}>{saving ? t("booking.blocks.saving") : t("booking.blocks.save")}</Button>
+				<Button type="button" disabled={!canSave || saving} onClick={() => void save()} className="min-h-11 w-full sm:w-auto lg:min-h-10">{saving ? t("booking.blocks.saving") : t("booking.blocks.save")}</Button>
 			</div>
 		</DialogContent>
 	</Dialog>;

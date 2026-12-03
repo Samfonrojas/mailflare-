@@ -1216,7 +1216,7 @@ export const bookingConfirmationTemplates = sqliteTable("booking_confirmation_te
 
 /**
  * Time off for a host. A block belongs to a user, so it applies to every booking event they host. `endDate` is
- * inclusive and null on a weekly repeat means "forever". Hourly blocks use `startTime`/`endTime` in `timeZone`;
+ * inclusive and null on a repeating block means "forever". Hourly blocks use `startTime`/`endTime` in `timeZone`;
  * an all-day block runs from local midnight to the next local midnight for every date in its range.
  */
 export const bookingBlocks = sqliteTable(
@@ -1231,7 +1231,7 @@ export const bookingBlocks = sqliteTable(
 		allDay: bool("all_day").notNull().default(true),
 		startTime: text("start_time"),
 		endTime: text("end_time"),
-		repeat: text("repeat", { enum: ["none", "weekly"] }).notNull().default("none"),
+		repeat: text("repeat", { enum: ["none", "weekly", "monthly-nth"] }).notNull().default("none"),
 		weekdays: text("weekdays").notNull().default("[]"),
 		createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
 		updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),

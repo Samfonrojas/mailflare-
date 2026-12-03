@@ -5,7 +5,7 @@ import { getDb } from "@/db";
 import { bookingEvents } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
-import { parseBookingEventInput } from "@/lib/booking/utils";
+import { parseBookingEventInput, parseBookingWeekdayRangesInput, serializeBookingWeeklyRanges } from "@/lib/booking/utils";
 import { getEnv } from "@/lib/cloudflare";
 import { calendarAccessError } from "@/lib/calendar/api-auth";
 import type { BookingEventRouteContext } from "./types";
@@ -26,6 +26,8 @@ export async function PATCH(request: Request, { params }: BookingEventRouteConte
 	const body = await request.json().catch(() => null);
 	const input = parseBookingEventInput(body);
 	if (!input) return NextResponse.json({ error: "Enter valid booking details and availability." }, { status: 400 });
+	const weekdayRanges = parseBookingWeekdayRangesInput((body as Record<string, unknown> | null)?.weekdayRanges, input.durationMinutes);
+	if (weekdayRanges === null) return NextResponse.json({ error: "Check the per-day booking hours." }, { status: 400 });
 	const confirmation = parseConfirmationTemplateInput(body);
 	if (confirmation === null) return NextResponse.json({ error: "Check the confirmation email's subject and message." }, { status: 400 });
 	const rules = parseBookingRulesInput(body);
@@ -39,7 +41,7 @@ export async function PATCH(request: Request, { params }: BookingEventRouteConte
 	const [taken] = await db.select({ id: bookingEvents.id }).from(bookingEvents).where(and(eq(bookingEvents.userId, user.id), eq(bookingEvents.slug, input.slug))).limit(1);
 	if (taken && taken.id !== eventId) return NextResponse.json({ error: "This event link is already in use." }, { status: 409 });
 	try {
-		const [event] = await db.update(bookingEvents).set({ ...input, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: JSON.stringify(input.timeRanges), updatedAt: new Date() }).where(and(eq(bookingEvents.id, eventId), eq(bookingEvents.userId, user.id))).returning();
+		const [event] = await db.update(bookingEvents).set({ ...input, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: serializeBookingWeeklyRanges(input.timeRanges, weekdayRanges), updatedAt: new Date() }).where(and(eq(bookingEvents.id, eventId), eq(bookingEvents.userId, user.id))).returning();
 		if (!event) return NextResponse.json({ error: "Booking event not found" }, { status: 404 });
 		if (confirmation) await saveConfirmationTemplate(db, event.id, confirmation);
 		if (rules) await saveBookingEventRules(db, event.id, rules);

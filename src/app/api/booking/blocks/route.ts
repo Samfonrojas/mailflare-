@@ -5,7 +5,7 @@ import { bookingBlocks, bookingEvents } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
 import { getBookingBlocksForHosts, toBookingBlock } from "@/lib/booking/blocks";
-import { parseBookingBlockInput } from "@/lib/booking/blocks-utils";
+import { parseBookingBlockInput, serializeBookingBlockWeekdays } from "@/lib/booking/blocks-utils";
 import { parseBookingHostIds } from "@/lib/booking/hosts";
 import { getEnv } from "@/lib/cloudflare";
 import { calendarAccessError } from "@/lib/calendar/api-auth";
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 			startTime: input.startTime,
 			endTime: input.endTime,
 			repeat: input.repeat,
-			weekdays: JSON.stringify(input.weekdays),
+			weekdays: serializeBookingBlockWeekdays(input.weekdays, input.nth),
 		}).returning();
 		return NextResponse.json({ block: toBookingBlock(block) });
 	} catch (error) {

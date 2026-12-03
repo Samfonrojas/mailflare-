@@ -16,9 +16,13 @@ export type BookingEventInput = {
 
 export type BookingTimeRange = { startTime: string; endTime: string };
 
+/** Per-weekday replacement for the base timeRanges; a present but empty list closes that weekday. */
+export type BookingWeekdayRanges = Record<number, BookingTimeRange[]>;
+
 export type BookingEventRecord = BookingEventInput & {
 	id: string;
 	userId: string;
+	weekdayRanges?: BookingWeekdayRanges;
 };
 
 export type BookingAvailabilityMode = "weekly" | "explicit";
@@ -51,8 +55,10 @@ export type BookingBlock = {
 	allDay: boolean;
 	startTime: string | null;
 	endTime: string | null;
-	repeat: "none" | "weekly";
+	repeat: "none" | "weekly" | "monthly-nth";
 	weekdays: number[];
+	/** For monthly-nth, 1–5 or -1 for the last such weekday of the month. */
+	nth?: number;
 };
 
 export type BookingBusyInterval = {

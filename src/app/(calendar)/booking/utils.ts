@@ -1,7 +1,7 @@
 import type { TranslationKey } from "@/lib/i18n/types";
 import { defaultTranslator, type Translator } from "@/lib/i18n/utils";
 import type { BookingEvent, BookingForm, BookingHost, BookingHostMatch } from "./types";
-import { parseBookingTimeRanges } from "@/lib/booking/utils";
+import { parseBookingTimeRanges, parseBookingWeekdayRanges } from "@/lib/booking/utils";
 import { timeToMinutes } from "@/lib/booking/utils";
 import type { BookingTimeRange } from "@/lib/booking/types";
 import { DEFAULT_FOLDER_COLOR } from "@/lib/folders/colors";
@@ -25,13 +25,13 @@ export function ruleFields(rules: BookingRules) {
 }
 
 export function emptyBookingForm(timeZone: string, currentUserId: string): BookingForm {
-	return { name: "", slug: "", description: "", color: DEFAULT_FOLDER_COLOR, hostIds: [currentUserId], durationMinutes: 30, location: "", weekdays: [1, 2, 3, 4, 5], startTime: "09:00", endTime: "17:00", timeRanges: [{ startTime: "09:00", endTime: "17:00" }], timeZone, enabled: true, confirmationSubject: "", confirmationBody: "", ...ruleFields(DEFAULT_BOOKING_RULES), dateOverrides: [] };
+	return { name: "", slug: "", description: "", color: DEFAULT_FOLDER_COLOR, hostIds: [currentUserId], durationMinutes: 30, location: "", weekdays: [1, 2, 3, 4, 5], startTime: "09:00", endTime: "17:00", timeRanges: [{ startTime: "09:00", endTime: "17:00" }], weekdayRanges: {}, timeZone, enabled: true, confirmationSubject: "", confirmationBody: "", ...ruleFields(DEFAULT_BOOKING_RULES), dateOverrides: [] };
 }
 
 export function formFromEvent(event: BookingEvent): BookingForm {
 	let weekdays: number[] = [];
 	try { weekdays = JSON.parse(event.weekdays) as number[]; } catch { /* An invalid saved schedule remains editable. */ }
-	return { name: event.name, slug: event.slug, description: event.description ?? "", color: normalizeCalendarColor(event.color), hostIds: parseBookingHostIds(event.hostIds, event.userId), durationMinutes: event.durationMinutes, location: event.location, weekdays, startTime: event.startTime, endTime: event.endTime, timeRanges: parseBookingTimeRanges(event.timeRanges, { startTime: event.startTime, endTime: event.endTime }), timeZone: event.timeZone, enabled: event.enabled, confirmationSubject: event.confirmationSubject ?? "", confirmationBody: event.confirmationBody ?? "", ...ruleFields(event.rules ?? DEFAULT_BOOKING_RULES), dateOverrides: event.dateOverrides ?? [] };
+	return { name: event.name, slug: event.slug, description: event.description ?? "", color: normalizeCalendarColor(event.color), hostIds: parseBookingHostIds(event.hostIds, event.userId), durationMinutes: event.durationMinutes, location: event.location, weekdays, startTime: event.startTime, endTime: event.endTime, timeRanges: parseBookingTimeRanges(event.timeRanges, { startTime: event.startTime, endTime: event.endTime }), weekdayRanges: parseBookingWeekdayRanges(event.timeRanges), timeZone: event.timeZone, enabled: event.enabled, confirmationSubject: event.confirmationSubject ?? "", confirmationBody: event.confirmationBody ?? "", ...ruleFields(event.rules ?? DEFAULT_BOOKING_RULES), dateOverrides: event.dateOverrides ?? [] };
 }
 
 export function bookingFormWithName(form: BookingForm, name: string): BookingForm {

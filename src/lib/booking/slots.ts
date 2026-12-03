@@ -1,4 +1,5 @@
 import { dateFromZonedFields, zonedDateFields } from "@/lib/time/utils";
+import { bookingBlockAppliesOnDate } from "./blocks-utils";
 import { timeToMinutes } from "./utils";
 import type {
 	BookingBlock,
@@ -64,13 +65,11 @@ function rangesForDay(event: BookingEventRecord, rules: BookingRules, override: 
 	if (rules.availabilityMode === "explicit") return override ? override.timeRanges : null;
 	if (override) return override.timeRanges;
 	if (!event.weekdays.includes(weekday)) return null;
-	return event.timeRanges;
+	return event.weekdayRanges?.[weekday] ?? event.timeRanges;
 }
 
 function blockInterval(block: BookingBlock, date: string): { start: Date; end: Date } | null {
-	if (date < block.startDate || (block.endDate && date > block.endDate)) return null;
-	const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-	if (block.repeat === "weekly" && !block.weekdays.includes(weekday)) return null;
+	if (!bookingBlockAppliesOnDate(block, date)) return null;
 	if (block.allDay) {
 		const start = dateFromZonedFields(new Date(`${date}T00:00:00Z`), block.timeZone);
 		const end = dateFromZonedFields(new Date(`${addDays(date, 1)}T00:00:00Z`), block.timeZone);

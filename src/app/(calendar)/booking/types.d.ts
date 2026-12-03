@@ -1,4 +1,4 @@
-import type { BookingAvailabilityMode, BookingDateOverride, BookingRules, BookingTimeRange } from "@/lib/booking/types";
+import type { BookingAvailabilityMode, BookingDateOverride, BookingRules, BookingTimeRange, BookingWeekdayRanges } from "@/lib/booking/types";
 
 export type BookingEvent = {
 	id: string;
@@ -36,6 +36,7 @@ export type BookingForm = {
 	startTime: string;
 	endTime: string;
 	timeRanges: BookingTimeRange[];
+	weekdayRanges: BookingWeekdayRanges;
 	timeZone: string;
 	enabled: boolean;
 	confirmationSubject: string;

@@ -16,6 +16,8 @@ await build({
 			export { createBookedCalendarEvents } from "./src/lib/booking/create.ts";
 			export { computeBookingSlots } from "./src/lib/booking/slots.ts";
 			export { availableBookingSlots } from "./src/lib/booking/availability.ts";
+			export { parseBookingEventInput, parseBookingWeekdayRangesInput, parseBookingWeeklyRanges, serializeBookingWeeklyRanges } from "./src/lib/booking/utils.ts";
+			export { parseBookingBlockInput, parseBookingBlockWeekdays, serializeBookingBlockWeekdays } from "./src/lib/booking/blocks-utils.ts";
 		`,
 		resolveDir: root,
 		sourcefile: "booking-availability-rules-entry.ts",
@@ -29,7 +31,7 @@ await build({
 	packages: "external",
 	logLevel: "silent",
 });
-const { SqliteDatabase, applyMigrations, createBookedCalendarEvents, computeBookingSlots, availableBookingSlots } = await import(pathToFileURL(join(directory, "entry.mjs")).href);
+const { SqliteDatabase, applyMigrations, createBookedCalendarEvents, computeBookingSlots, availableBookingSlots, parseBookingEventInput, parseBookingWeekdayRangesInput, parseBookingWeeklyRanges, serializeBookingWeeklyRanges, parseBookingBlockInput, parseBookingBlockWeekdays, serializeBookingBlockWeekdays } = await import(pathToFileURL(join(directory, "entry.mjs")).href);
 
 const NOW = new Date("2030-01-07T00:00:00Z");
 
@@ -164,6 +166,67 @@ test("max per day counts this event's bookings for each host", () => {
 	const list = slots({ busy, rules: { maxPerDay: 1 } });
 	assert.deepEqual(timesOn(list, "2030-01-07"), []);
 	assert.ok(timesOn(list, "2030-01-08").includes("09:00"));
+});
+
+test("per-weekday ranges replace the base hours only on their weekday", () => {
+	const list = slots({ event: { weekdayRanges: { 1: [{ startTime: "12:00", endTime: "13:00" }] } } });
+	assert.deepEqual(timesOn(list, "2030-01-07"), ["12:00"]);
+	const tuesday = timesOn(list, "2030-01-08");
+	assert.equal(tuesday[0], "09:00");
+	assert.equal(tuesday.at(-1), "16:00");
+});
+
+test("an empty per-weekday range closes that weekday without touching the others", () => {
+	const list = slots({ event: { weekdayRanges: { 1: [] } } });
+	assert.deepEqual(timesOn(list, "2030-01-07"), []);
+	assert.ok(timesOn(list, "2030-01-08").includes("09:00"));
+});
+
+test("the weekly schedule round-trips through its JSON column and legacy rows stay unchanged", () => {
+	const base = [{ startTime: "09:00", endTime: "17:00" }];
+	const legacy = JSON.stringify(base);
+	assert.deepEqual(parseBookingWeeklyRanges(legacy), { timeRanges: base, weekdayRanges: {} });
+	const perDay = { 1: [{ startTime: "12:00", endTime: "13:00" }] };
+	assert.deepEqual(parseBookingWeeklyRanges(serializeBookingWeeklyRanges(base, perDay)), { timeRanges: base, weekdayRanges: perDay });
+	assert.equal(serializeBookingWeeklyRanges(base, {}), legacy);
+});
+
+test("event input without per-weekday hours stays valid and bad per-day hours are rejected", () => {
+	const body = { name: "Intro", hostIds: ["host"], durationMinutes: 30, weekdays: [1], timeRanges: [{ startTime: "09:00", endTime: "17:00" }], timeZone: "UTC", enabled: true };
+	assert.ok(parseBookingEventInput(body));
+	assert.deepEqual(parseBookingWeekdayRangesInput(undefined, 30), {});
+	assert.equal(parseBookingWeekdayRangesInput({ 7: body.timeRanges }, 30), null);
+	assert.equal(parseBookingWeekdayRangesInput({ 1: [{ startTime: "09:10", endTime: "10:00" }] }, 30), null);
+	assert.deepEqual(parseBookingWeekdayRangesInput({ 1: [{ startTime: "12:00", endTime: "13:00" }] }, 30), { 1: [{ startTime: "12:00", endTime: "13:00" }] });
+});
+
+test("a monthly-nth block covers only the chosen occurrence of that weekday", () => {
+	const monthly = block({ startDate: "2030-01-01", endDate: null, repeat: "monthly-nth", weekdays: [1], nth: 1 });
+	const rules = { maxDaysAhead: 60 };
+	const list = slots({ blocks: [monthly], rules });
+	assert.deepEqual(timesOn(list, "2030-01-07"), []);
+	assert.ok(timesOn(list, "2030-01-14").includes("09:00"));
+	assert.deepEqual(timesOn(list, "2030-02-04"), []);
+	assert.ok(timesOn(list, "2030-02-11").includes("09:00"));
+});
+
+test("nth -1 blocks the last weekday of the month", () => {
+	const monthly = block({ startDate: "2030-01-01", endDate: null, repeat: "monthly-nth", weekdays: [1], nth: -1 });
+	const rules = { maxDaysAhead: 60 };
+	const list = slots({ blocks: [monthly], rules });
+	assert.deepEqual(timesOn(list, "2030-01-28"), []);
+	assert.ok(timesOn(list, "2030-01-21").includes("09:00"));
+	assert.deepEqual(timesOn(list, "2030-02-25"), []);
+});
+
+test("monthly-nth block input is validated and stored inside the weekdays column", () => {
+	const input = parseBookingBlockInput({ label: "Standup", timeZone: "UTC", startDate: "2030-01-01", endDate: null, allDay: true, repeat: "monthly-nth", weekdays: [1], nth: 2 });
+	assert.deepEqual(input, { label: "Standup", timeZone: "UTC", startDate: "2030-01-01", endDate: null, allDay: true, startTime: null, endTime: null, repeat: "monthly-nth", weekdays: [1], nth: 2 });
+	assert.deepEqual(parseBookingBlockWeekdays(serializeBookingBlockWeekdays(input.weekdays, input.nth)), { weekdays: [1], nth: 2 });
+	assert.deepEqual(parseBookingBlockWeekdays("[1,2]"), { weekdays: [1, 2] });
+	assert.equal(parseBookingBlockInput({ ...input, nth: 0 }), null);
+	assert.equal(parseBookingBlockInput({ ...input, weekdays: [1, 2] }), null);
+	assert.equal(parseBookingBlockInput({ ...input, repeat: "weekly" }).nth, undefined);
 });
 
 async function fixture(t, { blocked = false, busy = false } = {}) {

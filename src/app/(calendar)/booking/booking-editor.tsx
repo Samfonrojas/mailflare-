@@ -7,11 +7,13 @@ import clsx from "clsx";
 import { useLanguage } from "@/components/language-provider";
 import { folderColorKeys } from "@/lib/folders/color-keys";
 import type { TranslationKey } from "@/lib/i18n/types";
+import { Button as DsButton, IconButton, Input as DsInput, Switch } from "@/design-system";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { FOLDER_COLOR_OPTIONS } from "@/lib/folders/colors";
 import { slugifyBookingName } from "@/lib/booking/utils";
+import type { BookingTimeRange } from "@/lib/booking/types";
 import type { BookingEditorProps } from "./editor-types";
 import type { BookingEditorSection } from "./types";
 import { bookingFormWithName, durationLabel, formAvailabilityLabel, matchBookingHost, nextBookingTimeRange, WEEKDAYS } from "./utils";
@@ -19,6 +21,18 @@ import { BookingHostAvatar } from "./booking-host-avatar";
 import { AvailabilityYearDialog } from "./availability-year";
 import { BookingDateOverridesSection, BookingRulesSection } from "./booking-rules-sections";
 import { Select } from "@/components/ui/select";
+
+function TimeRangesEditor({ ranges, durationMinutes, onChange }: { ranges: BookingTimeRange[]; durationMinutes: number; onChange: (ranges: BookingTimeRange[]) => void }) {
+	const { t } = useLanguage();
+	return <div className="space-y-2">
+		{ranges.map((range, index) => <div key={index} className="flex w-full items-end gap-2">
+			<DsInput type="time" step={900} aria-label={`${t("calendar.from")} ${index + 1}`} value={range.startTime} onChange={(event) => onChange(ranges.map((item, itemIndex) => itemIndex === index ? { ...item, startTime: event.target.value } : item))} className="min-w-0 flex-1" />
+			<DsInput type="time" step={900} aria-label={`${t("calendar.to")} ${index + 1}`} value={range.endTime} onChange={(event) => onChange(ranges.map((item, itemIndex) => itemIndex === index ? { ...item, endTime: event.target.value } : item))} className="min-w-0 flex-1" />
+			<IconButton aria-label={t("booking.editor.removeTime", { n: index + 1 })} disabled={ranges.length === 1} onClick={() => onChange(ranges.filter((_, itemIndex) => itemIndex !== index))}><Trash2 className="h-4 w-4" /></IconButton>
+		</div>)}
+		<DsButton type="button" variant="ghost" size="sm" disabled={ranges.length >= 12} onClick={() => onChange([...ranges, nextBookingTimeRange(ranges, durationMinutes)])}><Plus className="h-4 w-4" />{t("booking.editor.addTime")}</DsButton>
+	</div>;
+}
 
 export function BookingEditor({ form, open, editingId, username, hosts, canManageHosts, currentUserId, saving, onChange, onClose, onSave, onDelete, onToggleEnabled, onClosed }: BookingEditorProps) {
 	const { t } = useLanguage();
@@ -28,11 +42,12 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 	const [hostQuery, setHostQuery] = useState("");
 	const [hostError, setHostError] = useState("");
 	const [calendarOpen, setCalendarOpen] = useState(false);
+	const [differentHours, setDifferentHours] = useState(() => Object.keys(form.weekdayRanges).length > 0);
 	// Opening the editor, or switching it to another booking, starts from a collapsed, clean panel.
 	const [shownFor, setShownFor] = useState({ editingId, open });
 	if (shownFor.editingId !== editingId || shownFor.open !== open) {
 		setShownFor({ editingId, open });
-		if (open) { setActiveSection(null); setNameEditing(false); setMoreOpen(false); setHostQuery(""); setHostError(""); }
+		if (open) { setActiveSection(null); setNameEditing(false); setMoreOpen(false); setHostQuery(""); setHostError(""); setDifferentHours(Object.keys(form.weekdayRanges).length > 0); }
 	}
 	const sectionClass = "border-b border-neutral-200 px-5 py-5";
 	const headingClass = "flex w-full items-center justify-between gap-3 text-left text-base font-semibold text-neutral-900";
@@ -62,12 +77,20 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 				</section>
 				<section className={sectionClass}><button type="button" onClick={() => toggle("duration")} aria-expanded={activeSection === "duration"} className={headingClass}><span>{t("booking.editor.duration")}</span><ChevronDown className={clsx("h-5 w-5 text-neutral-500 transition-transform", activeSection === "duration" && "rotate-180")} /></button>{activeSection === "duration" ? <div className="mt-4"><Select aria-label={t("booking.editor.meetingLength")} containerClassName="contents" value={[15, 30, 45, 60].includes(form.durationMinutes) ? form.durationMinutes : "custom"} onChange={(event) => onChange({ ...form, durationMinutes: event.target.value === "custom" ? 90 : Number(event.target.value) })} className={fieldClass}><option value={15}>{t("booking.editor.minutes15")}</option><option value={30}>{t("booking.editor.minutes30")}</option><option value={45}>{t("booking.editor.minutes45")}</option><option value={60}>{t("booking.editor.hour1")}</option><option value="custom">{t("booking.editor.custom")}</option></Select>{![15, 30, 45, 60].includes(form.durationMinutes) && <Input aria-label={t("booking.editor.customMinutes")} type="number" min={5} max={480} step={5} value={form.durationMinutes} onChange={(event) => onChange({ ...form, durationMinutes: Number(event.target.value) })} className="mt-3" />}</div> : <button type="button" onClick={() => toggle("duration")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><Clock3 className="h-4 w-4" />{durationLabel(form.durationMinutes, t)}</button>}</section>
 				<section className={sectionClass}><button type="button" onClick={() => toggle("location")} aria-expanded={activeSection === "location"} className={headingClass}><span>{t("booking.editor.location")}</span><ChevronDown className={clsx("h-5 w-5 text-neutral-500 transition-transform", activeSection === "location" && "rotate-180")} /></button>{activeSection === "location" ? <Input aria-label={t("booking.editor.location")} value={form.location} onChange={(event) => onChange({ ...form, location: event.target.value })} placeholder={t("booking.editor.locationPlaceholder")} maxLength={240} className="mt-4" /> : <button type="button" onClick={() => toggle("location")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><MapPin className="h-4 w-4" />{form.location || t("booking.noLocation")}</button>}</section>
-				<section className={sectionClass}><button type="button" onClick={() => toggle("availability")} aria-expanded={activeSection === "availability"} className={headingClass}><span>{t("booking.editor.availability")}</span><ChevronDown className={clsx("h-5 w-5 text-neutral-500 transition-transform", activeSection === "availability" && "rotate-180")} /></button>{activeSection === "availability" ? <div className="mt-4 space-y-4"><fieldset aria-label={t("booking.editor.availableDays")}><div className="flex flex-wrap gap-1">{WEEKDAYS.map((day) => <button key={day} type="button" aria-label={t(`weekday.${day}` as TranslationKey)} aria-pressed={form.weekdays.includes(day)} onClick={() => onChange({ ...form, weekdays: form.weekdays.includes(day) ? form.weekdays.filter((value) => value !== day) : [...form.weekdays, day].sort() })} className={clsx("rounded-full px-3 py-1.5 text-xs font-medium", form.weekdays.includes(day) ? "bg-blue-600 text-white" : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200")}>{t(`calendar.weekdayShort.${day}` as TranslationKey)}</button>)}</div></fieldset><div className="flex flex-row gap-8 mt-2"><p className="text-sm font-medium text-neutral-700 mt-3">{t("booking.editor.times")}</p>
-
-					<div className="space-y-2 flex flex-col items-start flex-1 min-w-0 w-fll">{form.timeRanges.map((range, index) => <div key={index} className="flex items-end gap-2 w-full"><label className="min-w-0 flex-1 text-xs text-neutral-500">{t("calendar.from")}<Input type="time" step={900} value={range.startTime} onChange={(event) => onChange({ ...form, timeRanges: form.timeRanges.map((item, itemIndex) => itemIndex === index ? { ...item, startTime: event.target.value } : item) })} className="mt-1 flex-1 min-w-0" /></label><label className="min-w-0 flex-1 text-xs text-neutral-500">{t("calendar.to")}<Input type="time" step={900} value={range.endTime} onChange={(event) => onChange({ ...form, timeRanges: form.timeRanges.map((item, itemIndex) => itemIndex === index ? { ...item, endTime: event.target.value } : item) })} className="mt-1 flex-1 min-w-0" /></label><button type="button" aria-label={t("booking.editor.removeTime", { n: index + 1 })} disabled={form.timeRanges.length === 1} onClick={() => onChange({ ...form, timeRanges: form.timeRanges.filter((_, itemIndex) => itemIndex !== index) })} className="mb-1 rounded-full p-2 text-neutral-500 hover:bg-neutral-100 disabled:opacity-30"><Trash2 className="h-4 w-4" /></button></div>)}
-
-						<button type="button" disabled={form.timeRanges.length >= 12} onClick={() => onChange({ ...form, timeRanges: [...form.timeRanges, nextBookingTimeRange(form.timeRanges, form.durationMinutes)] })} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-600 disabled:opacity-50"><Plus className="h-4 w-4" />{t("booking.editor.addTime")}</button>
-					</div></div>
+				<section className={sectionClass}><button type="button" onClick={() => toggle("availability")} aria-expanded={activeSection === "availability"} className={headingClass}><span>{t("booking.editor.availability")}</span><ChevronDown className={clsx("h-5 w-5 text-neutral-500 transition-transform", activeSection === "availability" && "rotate-180")} /></button>{activeSection === "availability" ? <div className="mt-4 space-y-4"><fieldset aria-label={t("booking.editor.availableDays")}><div className="flex flex-wrap gap-1">{WEEKDAYS.map((day) => <button key={day} type="button" aria-label={t(`weekday.${day}` as TranslationKey)} aria-pressed={form.weekdays.includes(day)} onClick={() => {
+						const weekdays = form.weekdays.includes(day) ? form.weekdays.filter((value) => value !== day) : [...form.weekdays, day].sort();
+						const weekdayRanges = Object.fromEntries(Object.entries(form.weekdayRanges).filter(([value]) => weekdays.includes(Number(value))));
+						onChange({ ...form, weekdays, weekdayRanges });
+					}} className={clsx("rounded-full px-3 py-1.5 text-xs font-medium", form.weekdays.includes(day) ? "bg-blue-600 text-white" : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200")}>{t(`calendar.weekdayShort.${day}` as TranslationKey)}</button>)}</div></fieldset>
+					<div className="flex items-center justify-between gap-3 rounded-lg bg-surface-subtle px-3 py-2"><span className="text-sm font-medium text-fg-body">{t("booking.editor.differentHours")}</span><Switch checked={differentHours} aria-label={t("booking.editor.differentHours")} onCheckedChange={(checked) => {
+						setDifferentHours(checked);
+						const weekdayRanges = checked ? Object.fromEntries(form.weekdays.map((day) => [day, form.weekdayRanges[day] ?? form.timeRanges])) : {};
+						onChange({ ...form, weekdayRanges });
+					}} /></div>
+					<div className="flex flex-row gap-8 mt-2"><p className="text-sm font-medium text-neutral-700 mt-3">{t("booking.editor.times")}</p>
+						<div className="flex flex-1 min-w-0 flex-col items-start"><TimeRangesEditor ranges={form.timeRanges} durationMinutes={form.durationMinutes} onChange={(timeRanges) => onChange({ ...form, timeRanges })} /></div>
+					</div>
+					{differentHours && <div className="space-y-3">{form.weekdays.map((day) => <div key={day} className="rounded-xl border border-line p-3"><p className="text-sm font-medium text-fg-body">{t(`weekday.${day}` as TranslationKey)}</p><div className="mt-2"><TimeRangesEditor ranges={form.weekdayRanges[day] ?? form.timeRanges} durationMinutes={form.durationMinutes} onChange={(ranges) => onChange({ ...form, weekdayRanges: { ...form.weekdayRanges, [day]: ranges } })} /></div></div>)}</div>}
 					<p className="text-xs text-neutral-500">{t("booking.editor.timesUse", { zone: form.timeZone })}</p></div> : <button type="button" onClick={() => toggle("availability")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><CalendarDays className="h-4 w-4 shrink-0" />{formAvailabilityLabel(form, t)}</button>}</section>
 				<BookingRulesSection form={form} activeSection={activeSection} onToggle={toggle} onChange={onChange} />
 				<BookingDateOverridesSection form={form} activeSection={activeSection} onToggle={toggle} onChange={onChange} onOpenCalendar={() => setCalendarOpen(true)} />

@@ -1039,6 +1039,16 @@
       "statements": [
         "CREATE TABLE \"backup_restore_state\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"status\" text NOT NULL,\n\t\"safety_backup_key\" text\n);"
       ]
+    },
+    {
+      "name": "0111_booking_availability.sql",
+      "statements": [
+        "CREATE TABLE `booking_blocks` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL,\n\t`label` text DEFAULT '' NOT NULL,\n\t`time_zone` text DEFAULT 'UTC' NOT NULL,\n\t`start_date` text NOT NULL,\n\t`end_date` text,\n\t`all_day` integer DEFAULT true NOT NULL,\n\t`start_time` text,\n\t`end_time` text,\n\t`repeat` text DEFAULT 'none' NOT NULL,\n\t`weekdays` text DEFAULT '[]' NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade\n);",
+        "CREATE INDEX `booking_blocks_user_idx` ON `booking_blocks` (`user_id`);",
+        "CREATE TABLE `booking_date_overrides` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`event_id` text NOT NULL,\n\t`date` text NOT NULL,\n\t`time_ranges` text DEFAULT '[]' NOT NULL,\n\t`created_at` integer NOT NULL,\n\tFOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON UPDATE no action ON DELETE cascade\n);",
+        "CREATE UNIQUE INDEX `booking_date_overrides_event_date_idx` ON `booking_date_overrides` (`event_id`,`date`);",
+        "CREATE TABLE `booking_event_rules` (\n\t`event_id` text PRIMARY KEY NOT NULL,\n\t`buffer_before_minutes` integer DEFAULT 0 NOT NULL,\n\t`buffer_after_minutes` integer DEFAULT 0 NOT NULL,\n\t`min_notice_minutes` integer DEFAULT 60 NOT NULL,\n\t`max_days_ahead` integer DEFAULT 14 NOT NULL,\n\t`max_per_day` integer,\n\t`availability_mode` text DEFAULT 'weekly' NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON UPDATE no action ON DELETE cascade\n);"
+      ]
     }
   ]
 }

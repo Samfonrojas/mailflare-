@@ -1219,6 +1219,61 @@ export const bookingConfirmationTemplates = sqliteTable("booking_confirmation_te
 	updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
 });
 
+/**
+ * Time off for a host. A block belongs to a user, so it applies to every booking event they host. `endDate` is
+ * inclusive and null on a weekly repeat means "forever". Hourly blocks use `startTime`/`endTime` in `timeZone`;
+ * an all-day block runs from local midnight to the next local midnight for every date in its range.
+ */
+export const bookingBlocks = sqliteTable(
+	"booking_blocks",
+	{
+		id: text("id").primaryKey(),
+		userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+		label: text("label").notNull().default(""),
+		timeZone: text("time_zone").notNull().default("UTC"),
+		startDate: text("start_date").notNull(),
+		endDate: text("end_date"),
+		allDay: bool("all_day").notNull().default(true),
+		startTime: text("start_time"),
+		endTime: text("end_time"),
+		repeat: text("repeat", { enum: ["none", "weekly"] }).notNull().default("none"),
+		weekdays: text("weekdays").notNull().default("[]"),
+		createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
+		updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
+	},
+	(t) => [index("booking_blocks_user_idx").on(t.userId)],
+);
+
+/**
+ * A date whose hours replace the event's weekly hours. An empty `timeRanges` closes that date, and in explicit mode
+ * only dates with a row here are bookable. Kept out of `booking_events` for the same reason as the confirmation
+ * template: the public page selects the whole event row.
+ */
+export const bookingDateOverrides = sqliteTable(
+	"booking_date_overrides",
+	{
+		id: text("id").primaryKey(),
+		eventId: text("event_id").notNull().references(() => bookingEvents.id, { onDelete: "cascade" }),
+		date: text("date").notNull(),
+		timeRanges: text("time_ranges").notNull().default("[]"),
+		createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
+	},
+	(t) => [uniqueIndex("booking_date_overrides_event_date_idx").on(t.eventId, t.date)],
+);
+
+/** Per-event booking limits. A missing row means the historical behaviour: 60 minutes' notice, 14 days ahead. */
+export const bookingEventRules = sqliteTable("booking_event_rules", {
+	eventId: text("event_id").primaryKey().references(() => bookingEvents.id, { onDelete: "cascade" }),
+	bufferBeforeMinutes: integer("buffer_before_minutes").notNull().default(0),
+	bufferAfterMinutes: integer("buffer_after_minutes").notNull().default(0),
+	minNoticeMinutes: integer("min_notice_minutes").notNull().default(60),
+	maxDaysAhead: integer("max_days_ahead").notNull().default(14),
+	/** Null or 0 means unlimited; a positive value caps this event's bookings for each host on a local day. */
+	maxPerDay: integer("max_per_day"),
+	availabilityMode: text("availability_mode", { enum: ["weekly", "explicit"] }).notNull().default("weekly"),
+	updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
+});
+
 export const routingRules = sqliteTable(
 	"routing_rules",
 	{
@@ -1887,6 +1942,10 @@ export const schema = {
 	calendarInviteTombstones,
 	calendarOccurrenceResponses,
 	bookingEvents,
+	bookingConfirmationTemplates,
+	bookingBlocks,
+	bookingDateOverrides,
+	bookingEventRules,
 	routingRules,
 	webhooks,
 	webhookDeliveries,

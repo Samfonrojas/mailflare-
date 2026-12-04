@@ -246,6 +246,13 @@
       "when": 1796004387348,
       "tag": "0034_backup_restore_state",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796230405742,
+      "tag": "0035_skinny_vengeance",
+      "breakpoints": true
     }
   ]
 }

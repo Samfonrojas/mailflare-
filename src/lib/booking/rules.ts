@@ -42,6 +42,7 @@ function isDefaultRules(rules: BookingRules): boolean {
 		&& rules.minNoticeMinutes === DEFAULT_BOOKING_RULES.minNoticeMinutes
 		&& rules.maxDaysAhead === DEFAULT_BOOKING_RULES.maxDaysAhead
 		&& rules.maxPerDay === DEFAULT_BOOKING_RULES.maxPerDay
+		&& rules.capacityPerSlot === DEFAULT_BOOKING_RULES.capacityPerSlot
 		&& rules.availabilityMode === DEFAULT_BOOKING_RULES.availabilityMode;
 }
 

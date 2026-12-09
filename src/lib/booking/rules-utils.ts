@@ -3,7 +3,7 @@ import { isValidBookingDate } from "./blocks-utils";
 import { timeToMinutes } from "./utils";
 
 const timePattern = /^([01]\d|2[0-3]):[0-5]\d$/;
-const RULE_KEYS = ["bufferBeforeMinutes", "bufferAfterMinutes", "minNoticeMinutes", "maxDaysAhead", "maxPerDay", "availabilityMode"] as const;
+const RULE_KEYS = ["bufferBeforeMinutes", "bufferAfterMinutes", "minNoticeMinutes", "maxDaysAhead", "maxPerDay", "capacityPerSlot", "availabilityMode"] as const;
 
 function integerIn(value: unknown, min: number, max: number, fallback: number): number | null {
 	if (value === undefined) return fallback;
@@ -25,12 +25,14 @@ export function parseBookingRulesInput(value: unknown): BookingRules | null | un
 		if (!Number.isInteger(input.maxPerDay) || (input.maxPerDay as number) < 1 || (input.maxPerDay as number) > 100) return null;
 		maxPerDay = input.maxPerDay as number;
 	}
+	const capacityPerSlot = integerIn(input.capacityPerSlot, 1, 100, 1);
+	if (capacityPerSlot === null) return null;
 	let availabilityMode: BookingAvailabilityMode = "weekly";
 	if (input.availabilityMode !== undefined) {
 		if (input.availabilityMode !== "weekly" && input.availabilityMode !== "explicit") return null;
 		availabilityMode = input.availabilityMode;
 	}
-	return { bufferBeforeMinutes, bufferAfterMinutes, minNoticeMinutes, maxDaysAhead, maxPerDay, availabilityMode };
+	return { bufferBeforeMinutes, bufferAfterMinutes, minNoticeMinutes, maxDaysAhead, maxPerDay, capacityPerSlot, availabilityMode };
 }
 
 function parseRanges(value: unknown): BookingTimeRange[] | null {

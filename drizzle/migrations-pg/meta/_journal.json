@@ -239,6 +239,13 @@
       "when": 1796230405742,
       "tag": "0033_skinny_vengeance",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796840389392,
+      "tag": "0034_blushing_elektra",
+      "breakpoints": true
     }
   ]
 }

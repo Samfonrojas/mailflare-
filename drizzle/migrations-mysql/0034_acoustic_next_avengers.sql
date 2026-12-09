@@ -1,0 +1,1 @@
+ALTER TABLE `booking_event_rules` ADD `capacity_per_slot` bigint DEFAULT 1 NOT NULL;

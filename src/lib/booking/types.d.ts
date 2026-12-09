@@ -34,6 +34,8 @@ export type BookingRules = {
 	minNoticeMinutes: number;
 	maxDaysAhead: number;
 	maxPerDay: number | null;
+	/** How many guests may take the same time on this event; 1 keeps the historical single booking. */
+	capacityPerSlot: number;
 	availabilityMode: BookingAvailabilityMode;
 };
 

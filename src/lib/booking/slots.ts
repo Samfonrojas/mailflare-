@@ -17,6 +17,7 @@ export const DEFAULT_BOOKING_RULES: BookingRules = {
 	minNoticeMinutes: 60,
 	maxDaysAhead: 14,
 	maxPerDay: null,
+	capacityPerSlot: 1,
 	availabilityMode: "weekly",
 };
 
@@ -34,6 +35,7 @@ export function normalizeBookingRules(value?: Partial<BookingRules> | null): Boo
 		minNoticeMinutes: boundedInteger(value?.minNoticeMinutes, 60, 0, 10080),
 		maxDaysAhead: boundedInteger(value?.maxDaysAhead, 14, 1, 365),
 		maxPerDay,
+		capacityPerSlot: boundedInteger(value?.capacityPerSlot, 1, 1, 100),
 		availabilityMode: value?.availabilityMode === "explicit" ? "explicit" : "weekly",
 	};
 }
@@ -112,8 +114,24 @@ function dayAtLimit(localDate: string, event: BookingEventRecord, maxPerDay: num
 	return event.hostIds.some((hostId) => (counts.get(`${localDate}\u0000${hostId}`) ?? 0) >= maxPerDay);
 }
 
-function busyOverlaps(busy: BookingBusyInterval[], start: Date, end: Date): boolean {
-	return busy.some((interval) => interval.startsAt < end && interval.endsAt > start);
+/** Rows written for one booking of this event at exactly this slot; every host gets a row per booking. */
+function bookingsForSlot(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): BookingBusyInterval[] {
+	return busy.filter((interval) => interval.bookingEventId === event.id && interval.startsAt.getTime() === start.getTime() && interval.endsAt.getTime() === end.getTime());
+}
+
+function sameSlotBookingCount(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): number {
+	const matching = bookingsForSlot(busy, event, start, end);
+	const hosts = event.hostIds.length ? event.hostIds : [...new Set(matching.map((interval) => interval.hostId).filter(Boolean))];
+	return Math.max(0, ...hosts.map((hostId) => matching.filter((interval) => interval.hostId === hostId).length));
+}
+
+/**
+ * Bookings of this event at exactly the requested slot are capacity, not conflicts: they stay bookable until the
+ * event's cap is reached. Everything else - normal events and bookings of another event - still blocks the slot.
+ */
+function busyOverlaps(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): boolean {
+	const sameSlot = new Set(bookingsForSlot(busy, event, start, end));
+	return busy.some((interval) => !sameSlot.has(interval) && interval.startsAt < end && interval.endsAt > start);
 }
 
 /**
@@ -157,7 +175,8 @@ export function computeBookingSlots({
 				if (blockConflicts(blocks ?? [], slot.startsAt, slot.endsAt)) continue;
 				const paddedStart = new Date(slot.startsAt.getTime() - resolvedRules.bufferBeforeMinutes * 60_000);
 				const paddedEnd = new Date(slot.endsAt.getTime() + resolvedRules.bufferAfterMinutes * 60_000);
-				if (busyOverlaps(busy ?? [], paddedStart, paddedEnd)) continue;
+				if (sameSlotBookingCount(busy ?? [], event, slot.startsAt, slot.endsAt) >= resolvedRules.capacityPerSlot) continue;
+				if (busyOverlaps(busy ?? [], event, paddedStart, paddedEnd)) continue;
 				slots.push({ startsAt: slot.startsAt.toISOString(), endsAt: slot.endsAt.toISOString(), localDate, time });
 			}
 		}
@@ -198,5 +217,6 @@ export function bookingSlotAllowed({
 	if (dayAtLimit(localDate, event, resolvedRules.maxPerDay, counts)) return false;
 	const paddedStart = new Date(startsAt.getTime() - resolvedRules.bufferBeforeMinutes * 60_000);
 	const paddedEnd = new Date(endsAt.getTime() + resolvedRules.bufferAfterMinutes * 60_000);
-	return !busyOverlaps(busy ?? [], paddedStart, paddedEnd);
+	if (sameSlotBookingCount(busy ?? [], event, startsAt, endsAt) >= resolvedRules.capacityPerSlot) return false;
+	return !busyOverlaps(busy ?? [], event, paddedStart, paddedEnd);
 }

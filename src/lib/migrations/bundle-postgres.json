@@ -610,6 +610,12 @@
         "CREATE INDEX \"booking_blocks_user_idx\" ON \"booking_blocks\" USING btree (\"user_id\");",
         "CREATE UNIQUE INDEX \"booking_date_overrides_event_date_idx\" ON \"booking_date_overrides\" USING btree (\"event_id\",\"date\");"
       ]
+    },
+    {
+      "name": "0034_blushing_elektra.sql",
+      "statements": [
+        "ALTER TABLE \"booking_event_rules\" ADD COLUMN \"capacity_per_slot\" bigint DEFAULT 1 NOT NULL;"
+      ]
     }
   ]
 }

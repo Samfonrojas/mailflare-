@@ -1265,6 +1265,8 @@ export const bookingEventRules = sqliteTable("booking_event_rules", {
 	maxDaysAhead: integer("max_days_ahead").notNull().default(14),
 	/** Null or 0 means unlimited; a positive value caps this event's bookings for each host on a local day. */
 	maxPerDay: integer("max_per_day"),
+	/** How many guests may book the same time on this event; one keeps the historical single-booking behaviour. */
+	capacityPerSlot: integer("capacity_per_slot").notNull().default(1),
 	availabilityMode: text("availability_mode", { enum: ["weekly", "explicit"] }).notNull().default("weekly"),
 	updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
 });

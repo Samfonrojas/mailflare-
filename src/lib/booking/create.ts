@@ -39,13 +39,28 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 	const hostList = sql.join(hostIds.map((id) => sql`${id}`), sql`, `);
 	const columns = sql.join(COLUMNS.map((name) => sql.identifier(name)), sql`, `);
 	const description = [`Booked by ${guestName} (${guestEmail})`, notes, event.id ? bookingMarker(event.id) : ""].filter(Boolean).join("\n\n");
+	const marker = event.id ? `%${bookingMarker(event.id)}%` : null;
+	const sameSlotExclusion = event.id
+		? sql`and not (busy.${sql.identifier("starts_at")} = ${startSeconds} and busy.${sql.identifier("ends_at")} = ${endSeconds} and busy.${sql.identifier("description")} like ${marker})`
+		: sql``;
+	const capacityCheck = event.id
+		? sql`and (select count(*) from ${calendarEvents} booked where booked.${sql.identifier("user_id")} = ${hostIds[0]}
+			and booked.${sql.identifier("repeat")} = 'none' and booked.${sql.identifier("starts_at")} = ${startSeconds}
+			and booked.${sql.identifier("ends_at")} = ${endSeconds} and booked.${sql.identifier("description")} like ${marker}) < ${rules.capacityPerSlot}`
+		: sql``;
+	// One INSERT decides both questions atomically: no unrelated event occupies the padded window, and this event has
+	// room left in the slot. Rows written for earlier bookings of the same event at this exact slot are capacity, not
+	// conflicts - a normal event (or another booking event) still blocks. Counting inserted ids afterwards avoids D1's
+	// change-log trigger inflating meta.changes.
 	await db.run(sql`insert into ${calendarEvents} (${columns})
 		select requested_hosts.event_id, requested_hosts.host_id, null, ${`${event.name} with ${guestName}`}, ${description}, ${event.location},
 			${JSON.stringify([guestEmail, ...guestEmails])}, ${event.color}, 'none', '[]', '[]', ${event.timeZone}, ${startSeconds}, ${endSeconds}, ${nowSeconds}, ${nowSeconds}
 		from (${requested}) requested_hosts
 		where (select count(*) from ${calendarEvents} busy where busy.${sql.identifier("user_id")} in (${hostList}) and busy.${sql.identifier("repeat")} = 'none'
 			and (busy.${sql.identifier("response_status")} is null or busy.${sql.identifier("response_status")} <> 'needs-action')
-			and busy.${sql.identifier("starts_at")} < ${conflictEnd} and busy.${sql.identifier("ends_at")} > ${conflictStart}) = 0`);
+			and busy.${sql.identifier("starts_at")} < ${conflictEnd} and busy.${sql.identifier("ends_at")} > ${conflictStart}
+			${sameSlotExclusion}) = 0
+		${capacityCheck}`);
 	// Count the rows this call wrote instead of trusting `meta.changes`: D1 also counts the rows the
 	// `dav_changes_calendar_events_ai` trigger inserts, so a successful booking reported twice the host count.
 	const written = await db.select({ id: calendarEvents.id }).from(calendarEvents).where(inArray(calendarEvents.id, eventIds));

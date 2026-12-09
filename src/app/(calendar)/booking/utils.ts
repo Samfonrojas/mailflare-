@@ -20,6 +20,7 @@ export function ruleFields(rules: BookingRules) {
 		minNoticeMinutes: rules.minNoticeMinutes,
 		maxDaysAhead: rules.maxDaysAhead,
 		maxPerDay: rules.maxPerDay,
+		capacityPerSlot: rules.capacityPerSlot,
 		availabilityMode: rules.availabilityMode,
 	};
 }

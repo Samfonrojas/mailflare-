@@ -46,6 +46,7 @@ export type BookingForm = {
 	minNoticeMinutes: number;
 	maxDaysAhead: number;
 	maxPerDay: number | null;
+	capacityPerSlot: number;
 	availabilityMode: BookingAvailabilityMode;
 	dateOverrides: BookingDateOverride[];
 };

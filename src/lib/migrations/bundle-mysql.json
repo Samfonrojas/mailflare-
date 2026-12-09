@@ -569,7 +569,7 @@
       ]
     },
     {
-      "name": "0034_acoustic_next_avengers.sql",
+      "name": "0120_booking_capacity.sql",
       "statements": [
         "ALTER TABLE `booking_event_rules` ADD `capacity_per_slot` bigint DEFAULT 1 NOT NULL;"
       ]

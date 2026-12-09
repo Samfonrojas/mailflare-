@@ -612,7 +612,7 @@
       ]
     },
     {
-      "name": "0034_blushing_elektra.sql",
+      "name": "0120_booking_capacity.sql",
       "statements": [
         "ALTER TABLE \"booking_event_rules\" ADD COLUMN \"capacity_per_slot\" bigint DEFAULT 1 NOT NULL;"
       ]

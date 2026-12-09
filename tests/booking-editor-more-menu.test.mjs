@@ -5,13 +5,11 @@ import fs from 'node:fs'
 const p = 'src/app/(calendar)/booking/booking-editor.tsx'
 const s = fs.readFileSync(p, 'utf8')
 
-test('booking More menu is a real popover outside the scrolling area, not a clipped footer fragment', () => {
-  assert.match(s, /setMoreOpen/)
-  assert.ok(s.includes('data-testid="booking-more-menu"'), 'menu needs a stable test id')
-  // The menu must be rendered in a fixed-position layer so `overflow-hidden` on the
-  // editor panel cannot clip it; bottom-full inside the footer gets cut off.
-  assert.ok(/fixed\s+[^\"]*bottom-16/.test(s) || /fixed\s+[^\"]*bottom-\d+/.test(s),
-    'menu must use fixed positioning')
-  assert.ok(/role="menu"/.test(s), 'menu needs role=menu')
-  assert.ok(/aria-haspopup="menu"/.test(s), 'trigger needs aria-haspopup')
+test('booking editor no longer renders the More menu', () => {
+  assert.ok(!s.includes('booking.editor.more'), 'no More label')
+  assert.ok(!s.includes('MoreHorizontal'), 'no More icon import')
+  assert.ok(!s.includes('moreOpen'), 'no More state')
+  assert.ok(!s.includes('booking-more-menu'), 'no More popover')
+  assert.ok(!s.includes('onToggleEnabled()'), 'no toggle action')
+  assert.ok(!s.includes('onDelete()'), 'no delete action')
 })

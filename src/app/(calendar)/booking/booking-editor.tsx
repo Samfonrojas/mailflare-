@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CalendarDays, ChevronDown, Clock3, Mail, MapPin, MoreHorizontal, Plus, Trash2, UserRound } from "@/components/icons";
+import { CalendarDays, ChevronDown, Clock3, Mail, MapPin, Plus, Trash2, UserRound } from "@/components/icons";
 import { BOOKING_TEMPLATE_PLACEHOLDERS, CONFIRMATION_BODY_MAX, CONFIRMATION_SUBJECT_MAX, DEFAULT_CONFIRMATION_BODY, DEFAULT_CONFIRMATION_SUBJECT } from "@/lib/booking/confirmation-utils";
 import clsx from "clsx";
 import { useLanguage } from "@/components/language-provider";
@@ -22,14 +22,13 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 	const { t } = useLanguage();
 	const [activeSection, setActiveSection] = useState<BookingEditorSection>(null);
 	const [nameEditing, setNameEditing] = useState(false);
-	const [moreOpen, setMoreOpen] = useState(false);
 	const [hostQuery, setHostQuery] = useState("");
 	const [hostError, setHostError] = useState("");
 	// Opening the editor, or switching it to another booking, starts from a collapsed, clean panel.
 	const [shownFor, setShownFor] = useState({ editingId, open });
 	if (shownFor.editingId !== editingId || shownFor.open !== open) {
 		setShownFor({ editingId, open });
-		if (open) { setActiveSection(null); setNameEditing(false); setMoreOpen(false); setHostQuery(""); setHostError(""); }
+		if (open) { setActiveSection(null); setNameEditing(false); setHostQuery(""); setHostError(""); }
 	}
 	const sectionClass = "border-b border-neutral-200 px-5 py-5";
 	const headingClass = "flex w-full items-center justify-between gap-3 text-left text-base font-semibold text-neutral-900";
@@ -84,7 +83,7 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 					</div> : <button type="button" onClick={() => toggle("confirmation")} className="mt-2 flex w-full items-center gap-2 text-left text-sm text-neutral-500"><Mail className="h-4 w-4" />{form.confirmationSubject || form.confirmationBody ? t("booking.editor.confirmationCustom") : t("booking.editor.confirmationDefault")}</button>}
 				</section>
 			</div>
-			<div className="relative flex shrink-0 items-center justify-end gap-2 bg-white px-4 py-3">{editingId && <div className="relative"><Button type="button" variant="outline" aria-haspopup="menu" aria-expanded={moreOpen} onClick={() => setMoreOpen((value) => !value)} className="h-9 rounded-full px-3"><MoreHorizontal className="h-4 w-4" />{t("booking.editor.more")}</Button>{moreOpen && <div data-testid="booking-more-menu" role="menu" className="fixed bottom-16 right-4 z-50 w-40 rounded-xl border border-neutral-200 bg-white p-1 shadow-lg"><button type="button" role="menuitem" onClick={() => { setMoreOpen(false); onToggleEnabled(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-neutral-100">{form.enabled ? t("booking.turnOff") : t("booking.turnOn")}</button><button type="button" role="menuitem" onClick={() => { setMoreOpen(false); onDelete(); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">{t("common.delete")}</button></div>}</div>}<Button type="button" variant="ghost" disabled={saving} onClick={onClose} className="h-9 rounded-full px-4">{t("common.cancel")}</Button><Button type="button" disabled={saving} onClick={onSave} className="h-9 rounded-full px-4">{saving ? t("common.saving") : editingId ? t("settings.mailbox.saveChanges") : t("booking.editor.create")}</Button></div>
+			<div className="relative flex shrink-0 items-center justify-end gap-2 bg-white px-4 py-3"><Button type="button" variant="ghost" disabled={saving} onClick={onClose} className="h-9 rounded-full px-4">{t("common.cancel")}</Button><Button type="button" disabled={saving} onClick={onSave} className="h-9 rounded-full px-4">{saving ? t("common.saving") : editingId ? t("settings.mailbox.saveChanges") : t("booking.editor.create")}</Button></div>
 		</div>
 	</aside>;
 }

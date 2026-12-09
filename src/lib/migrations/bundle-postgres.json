@@ -623,6 +623,15 @@
         "CREATE INDEX \"booking_blocks_user_idx\" ON \"booking_blocks\" USING btree (\"user_id\");",
         "CREATE UNIQUE INDEX \"booking_date_overrides_event_date_idx\" ON \"booking_date_overrides\" USING btree (\"event_id\",\"date\");"
       ]
+    },
+    {
+      "name": "0036_booking_capacity.sql",
+      "statements": [
+        "ALTER TABLE \"booking_events\" ADD COLUMN \"capacity\" bigint DEFAULT 1 NOT NULL;",
+        "CREATE TABLE \"booking_reservations\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"event_id\" text NOT NULL,\n\t\"starts_at\" bigint NOT NULL,\n\t\"created_at\" bigint NOT NULL\n);",
+        "ALTER TABLE \"booking_reservations\" ADD CONSTRAINT \"booking_reservations_event_id_booking_events_id_fk\" FOREIGN KEY (\"event_id\") REFERENCES \"public\".\"booking_events\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX \"booking_reservations_event_start_idx\" ON \"booking_reservations\" USING btree (\"event_id\",\"starts_at\");"
+      ]
     }
   ]
 }

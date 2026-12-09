@@ -1,4 +1,5 @@
 import { dateFromZonedFields, zonedDateFields } from "@/lib/time/utils";
+import { bookingBlockAppliesOnDate } from "./blocks-utils";
 import { timeToMinutes } from "./utils";
 import type {
 	BookingBlock,
@@ -64,13 +65,11 @@ function rangesForDay(event: BookingEventRecord, rules: BookingRules, override: 
 	if (rules.availabilityMode === "explicit") return override ? override.timeRanges : null;
 	if (override) return override.timeRanges;
 	if (!event.weekdays.includes(weekday)) return null;
-	return event.timeRanges;
+	return event.weekdayRanges?.[weekday] ?? event.timeRanges;
 }
 
 function blockInterval(block: BookingBlock, date: string): { start: Date; end: Date } | null {
-	if (date < block.startDate || (block.endDate && date > block.endDate)) return null;
-	const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
-	if (block.repeat === "weekly" && !block.weekdays.includes(weekday)) return null;
+	if (!bookingBlockAppliesOnDate(block, date)) return null;
 	if (block.allDay) {
 		const start = dateFromZonedFields(new Date(`${date}T00:00:00Z`), block.timeZone);
 		const end = dateFromZonedFields(new Date(`${addDays(date, 1)}T00:00:00Z`), block.timeZone);
@@ -117,6 +116,33 @@ function busyOverlaps(busy: BookingBusyInterval[], start: Date, end: Date): bool
 	return busy.some((interval) => interval.startsAt < end && interval.endsAt > start);
 }
 
+function capacityOf(event: BookingEventRecord): number {
+	return Number.isInteger(event.capacity) && (event.capacity as number) >= 1 ? event.capacity as number : 1;
+}
+
+/** Bookings of this event at the exact same slot fill its seats instead of blocking the slot as a foreign event. */
+function sameEventSeats(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): BookingBusyInterval[] {
+	return busy.filter((interval) => interval.bookingEventId === event.id && interval.startsAt.getTime() === start.getTime() && interval.endsAt.getTime() === end.getTime());
+}
+
+function remainingSeats(event: BookingEventRecord, start: Date, end: Date, busy: BookingBusyInterval[], reserved?: Map<string, number>): number {
+	const capacity = capacityOf(event);
+	const seatsByHost = new Map<string, number>();
+	for (const interval of sameEventSeats(busy, event, start, end)) {
+		const hostId = interval.hostId ?? "";
+		seatsByHost.set(hostId, (seatsByHost.get(hostId) ?? 0) + 1);
+	}
+	const marked = Math.max(0, ...seatsByHost.values());
+	const stored = reserved?.get(start.toISOString()) ?? 0;
+	return Math.max(0, capacity - Math.max(marked, stored));
+}
+
+function otherBusy(busy: BookingBusyInterval[], seats: BookingBusyInterval[]): BookingBusyInterval[] {
+	if (!seats.length) return busy;
+	const ignored = new Set(seats);
+	return busy.filter((interval) => !ignored.has(interval));
+}
+
 /**
  * Pure slot computation: no database access. The loader expands calendar occurrences into `busy`, and callers pass
  * rules, overrides and blocks as stored. With no extra rows every default reproduces the historical slot list.
@@ -127,6 +153,7 @@ export function computeBookingSlots({
 	overrides,
 	blocks,
 	busy,
+	reserved,
 	now,
 }: {
 	event: BookingEventRecord;
@@ -134,6 +161,7 @@ export function computeBookingSlots({
 	overrides?: BookingDateOverride[];
 	blocks?: BookingBlock[];
 	busy?: BookingBusyInterval[];
+	reserved?: Map<string, number>;
 	now: Date;
 }): BookingSlot[] {
 	const resolvedRules = normalizeBookingRules(rules);
@@ -155,11 +183,14 @@ export function computeBookingSlots({
 				const time = formatTime(minute);
 				const slot = slotFor(event, localDate, time);
 				if (!slot || slot.startsAt.getTime() < now.getTime() + resolvedRules.minNoticeMinutes * 60_000) continue;
+				const seats = sameEventSeats(busy ?? [], event, slot.startsAt, slot.endsAt);
+				const remaining = remainingSeats(event, slot.startsAt, slot.endsAt, busy ?? [], reserved);
+				if (remaining <= 0) continue;
 				if (blockConflicts(blocks ?? [], slot.startsAt, slot.endsAt)) continue;
 				const paddedStart = new Date(slot.startsAt.getTime() - resolvedRules.bufferBeforeMinutes * 60_000);
 				const paddedEnd = new Date(slot.endsAt.getTime() + resolvedRules.bufferAfterMinutes * 60_000);
-				if (busyOverlaps(busy ?? [], paddedStart, paddedEnd)) continue;
-				slots.push({ startsAt: slot.startsAt.toISOString(), endsAt: slot.endsAt.toISOString(), localDate, time });
+				if (busyOverlaps(otherBusy(busy ?? [], seats), paddedStart, paddedEnd)) continue;
+				slots.push({ startsAt: slot.startsAt.toISOString(), endsAt: slot.endsAt.toISOString(), localDate, time, remaining, capacity: capacityOf(event) });
 			}
 		}
 	}
@@ -173,6 +204,7 @@ export function bookingSlotAllowed({
 	overrides,
 	blocks,
 	busy,
+	reserved,
 	startsAt,
 	endsAt,
 	now,
@@ -182,6 +214,7 @@ export function bookingSlotAllowed({
 	overrides?: BookingDateOverride[];
 	blocks?: BookingBlock[];
 	busy?: BookingBusyInterval[];
+	reserved?: Map<string, number>;
 	startsAt: Date;
 	endsAt: Date;
 	now: Date;
@@ -197,7 +230,9 @@ export function bookingSlotAllowed({
 	if (!ranges?.some((range) => time >= range.startTime && timeToMinutes(time) + event.durationMinutes <= timeToMinutes(range.endTime))) return false;
 	const counts = bookingCounts(busy ?? [], event);
 	if (dayAtLimit(localDate, event, resolvedRules.maxPerDay, counts)) return false;
+	if (remainingSeats(event, startsAt, endsAt, busy ?? [], reserved) <= 0) return false;
+	const seats = sameEventSeats(busy ?? [], event, startsAt, endsAt);
 	const paddedStart = new Date(startsAt.getTime() - resolvedRules.bufferBeforeMinutes * 60_000);
 	const paddedEnd = new Date(endsAt.getTime() + resolvedRules.bufferAfterMinutes * 60_000);
-	return !busyOverlaps(busy ?? [], paddedStart, paddedEnd);
+	return !busyOverlaps(otherBusy(busy ?? [], seats), paddedStart, paddedEnd);
 }

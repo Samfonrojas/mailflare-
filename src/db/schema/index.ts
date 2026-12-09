@@ -1200,6 +1200,8 @@ export const bookingEvents = sqliteTable(
 		startTime: text("start_time").notNull().default("09:00"),
 		endTime: text("end_time").notNull().default("17:00"),
 		timeRanges: text("time_ranges").notNull().default('[{"startTime":"09:00","endTime":"17:00"}]'),
+		/** Seats that can take the same slot; one preserves the historical single-booking behaviour. */
+		capacity: integer("capacity").notNull().default(1),
 		timeZone: text("time_zone").notNull().default("UTC"),
 		enabled: bool("enabled").notNull().default(true),
 		createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
@@ -1236,7 +1238,7 @@ export const bookingBlocks = sqliteTable(
 		allDay: bool("all_day").notNull().default(true),
 		startTime: text("start_time"),
 		endTime: text("end_time"),
-		repeat: text("repeat", { enum: ["none", "weekly"] }).notNull().default("none"),
+		repeat: text("repeat", { enum: ["none", "weekly", "monthly-nth"] }).notNull().default("none"),
 		weekdays: text("weekdays").notNull().default("[]"),
 		createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
 		updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
@@ -1273,6 +1275,21 @@ export const bookingEventRules = sqliteTable("booking_event_rules", {
 	availabilityMode: text("availability_mode", { enum: ["weekly", "explicit"] }).notNull().default("weekly"),
 	updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
 });
+
+/**
+ * One row per successful booking at a slot. Several people can share a `starts_at` while the event has seats left;
+ * the count is the source of truth for the remaining capacity shown to guests.
+ */
+export const bookingReservations = sqliteTable(
+	"booking_reservations",
+	{
+		id: text("id").primaryKey(),
+		eventId: text("event_id").notNull().references(() => bookingEvents.id, { onDelete: "cascade" }),
+		startsAt: integer("starts_at").notNull(),
+		createdAt: integer("created_at").notNull(),
+	},
+	(t) => [index("booking_reservations_event_start_idx").on(t.eventId, t.startsAt)],
+);
 
 export const routingRules = sqliteTable(
 	"routing_rules",
@@ -1946,6 +1963,7 @@ export const schema = {
 	bookingBlocks,
 	bookingDateOverrides,
 	bookingEventRules,
+	bookingReservations,
 	routingRules,
 	webhooks,
 	webhookDeliveries,

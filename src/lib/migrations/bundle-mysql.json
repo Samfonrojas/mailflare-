@@ -580,6 +580,15 @@
         "ALTER TABLE `booking_event_rules` ADD CONSTRAINT `booking_event_rules_event_id_booking_events_id_fk` FOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON DELETE cascade ON UPDATE no action;",
         "CREATE INDEX `booking_blocks_user_idx` ON `booking_blocks` (`user_id`);"
       ]
+    },
+    {
+      "name": "0036_booking_capacity.sql",
+      "statements": [
+        "ALTER TABLE `booking_events` ADD `capacity` bigint DEFAULT 1 NOT NULL;",
+        "CREATE TABLE `booking_reservations` (\n\t`id` varchar(191) NOT NULL,\n\t`event_id` varchar(191) NOT NULL,\n\t`starts_at` bigint NOT NULL,\n\t`created_at` bigint NOT NULL,\n\tCONSTRAINT `booking_reservations_id` PRIMARY KEY(`id`)\n);",
+        "ALTER TABLE `booking_reservations` ADD CONSTRAINT `booking_reservations_event_id_booking_events_id_fk` FOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX `booking_reservations_event_start_idx` ON `booking_reservations` (`event_id`,`starts_at`);"
+      ]
     }
   ]
 }

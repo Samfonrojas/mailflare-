@@ -5,7 +5,7 @@ import { bookingEvents } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { availableBookingSlots } from "@/lib/booking/availability";
 import { parseBookingHostIds } from "@/lib/booking/hosts";
-import { parseBookingTimeRanges, parseBookingWeekdays } from "@/lib/booking/utils";
+import { parseBookingTimeRanges, parseBookingWeekdayRanges, parseBookingWeekdays } from "@/lib/booking/utils";
 import type { BookingEventRecord } from "@/lib/booking/types";
 import { getEnv } from "@/lib/cloudflare";
 import { calendarAccessError } from "@/lib/calendar/api-auth";
@@ -25,6 +25,7 @@ export async function GET(request: Request, { params }: BookingEventRouteContext
 		hostIds: parseBookingHostIds(event.hostIds, event.userId),
 		weekdays: parseBookingWeekdays(event.weekdays),
 		timeRanges: parseBookingTimeRanges(event.timeRanges, { startTime: event.startTime, endTime: event.endTime }),
+		weekdayRanges: parseBookingWeekdayRanges(event.timeRanges),
 	} as BookingEventRecord;
 	const slots = await availableBookingSlots(env, record);
 	return NextResponse.json({ slots });

@@ -5,7 +5,7 @@ import { getDb } from "@/db";
 import { bookingEvents } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
-import { parseBookingEventInput } from "@/lib/booking/utils";
+import { parseBookingEventInput, parseBookingWeekdayRangesInput, serializeBookingWeeklyRanges } from "@/lib/booking/utils";
 import { getEnv } from "@/lib/cloudflare";
 import { calendarAccessError } from "@/lib/calendar/api-auth";
 import type { BookingEventRouteContext } from "./types";
@@ -14,7 +14,7 @@ import { getLicenseEntitlements } from "@/lib/licenses/service";
 import { ConfirmationTemplatesUnavailableError, saveConfirmationTemplate, withConfirmationTemplates } from "@/lib/booking/confirmation-templates";
 import { parseConfirmationTemplateInput } from "@/lib/booking/confirmation-utils";
 import { BookingAvailabilityUnavailableError, saveBookingDateOverrides, saveBookingEventRules, withBookingSettings } from "@/lib/booking/rules";
-import { parseBookingDateOverridesInput, parseBookingRulesInput } from "@/lib/booking/rules-utils";
+import { parseBookingCapacityInput, parseBookingDateOverridesInput, parseBookingRulesInput } from "@/lib/booking/rules-utils";
 
 export async function PATCH(request: Request, { params }: BookingEventRouteContext) {
 	const env = getEnv();
@@ -26,11 +26,15 @@ export async function PATCH(request: Request, { params }: BookingEventRouteConte
 	const body = await request.json().catch(() => null);
 	const input = parseBookingEventInput(body);
 	if (!input) return NextResponse.json({ error: "Enter valid booking details and availability." }, { status: 400 });
+	const weekdayRanges = parseBookingWeekdayRangesInput((body as Record<string, unknown> | null)?.weekdayRanges, input.durationMinutes);
+	if (weekdayRanges === null) return NextResponse.json({ error: "Check the per-day booking hours." }, { status: 400 });
 	const confirmation = parseConfirmationTemplateInput(body);
 	if (confirmation === null) return NextResponse.json({ error: "Check the confirmation email's subject and message." }, { status: 400 });
 	const rules = parseBookingRulesInput(body);
 	const dateOverrides = parseBookingDateOverridesInput((body as Record<string, unknown> | null)?.dateOverrides);
+	const capacity = parseBookingCapacityInput((body as Record<string, unknown> | null)?.capacity);
 	if (rules === null || dateOverrides === null) return NextResponse.json({ error: "Check the booking rules and date overrides." }, { status: 400 });
+	if (capacity === null) return NextResponse.json({ error: "Check the seats per time slot." }, { status: 400 });
 	const { eventId } = await params;
 	const db = getDb(env);
 	const canManageHosts = user.role === "admin" && (await getLicenseEntitlements(env)).canShareMailboxes;
@@ -39,7 +43,7 @@ export async function PATCH(request: Request, { params }: BookingEventRouteConte
 	const [taken] = await db.select({ id: bookingEvents.id }).from(bookingEvents).where(and(eq(bookingEvents.userId, user.id), eq(bookingEvents.slug, input.slug))).limit(1);
 	if (taken && taken.id !== eventId) return NextResponse.json({ error: "This event link is already in use." }, { status: 409 });
 	try {
-		const [event] = await db.update(bookingEvents).set({ ...input, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: JSON.stringify(input.timeRanges), updatedAt: new Date() }).where(and(eq(bookingEvents.id, eventId), eq(bookingEvents.userId, user.id))).returning();
+		const [event] = await db.update(bookingEvents).set({ ...input, capacity, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: serializeBookingWeeklyRanges(input.timeRanges, weekdayRanges), updatedAt: new Date() }).where(and(eq(bookingEvents.id, eventId), eq(bookingEvents.userId, user.id))).returning();
 		if (!event) return NextResponse.json({ error: "Booking event not found" }, { status: 404 });
 		if (confirmation) await saveConfirmationTemplate(db, event.id, confirmation);
 		if (rules) await saveBookingEventRules(db, event.id, rules);

@@ -1,8 +1,9 @@
-import { and, gt, inArray, isNull, lt, ne, or } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, isNull, lt, lte, ne, or } from "drizzle-orm";
 import { getDb } from "@/db";
-import { calendarEventOverrides, calendarEvents } from "@/db/schema";
+import { bookingReservations, calendarEventOverrides, calendarEvents } from "@/db/schema";
 import { chunkIds } from "@/lib/calendar/chunks";
 import { expandToolEvents, type ToolOccurrenceOverride } from "@/lib/calendar/tool-occurrences";
+import { isMissingTableError } from "@/lib/database-errors";
 import { dateFromZonedFields, zonedDateFields } from "@/lib/time/utils";
 import { getBookingBlocksForHosts } from "./blocks";
 import { calendarEventBookingId } from "./markers";
@@ -42,5 +43,22 @@ export async function availableBookingSlots(env: CloudflareEnv, event: BookingEv
 		if (!row) continue;
 		busy.push({ startsAt: new Date(occurrence.startsAt), endsAt: new Date(occurrence.endsAt), hostId: row.userId, bookingEventId: calendarEventBookingId(row, event) });
 	}
-	return computeBookingSlots({ event, rules, overrides, blocks, busy, now });
+	const reserved = await reservationCounts(db, event.id, windowStart, end);
+	return computeBookingSlots({ event, rules, overrides, blocks, busy, reserved, now });
+}
+
+/** Reservations are the source of truth for how many seats are gone at each start time. */
+async function reservationCounts(db: ReturnType<typeof getDb>, eventId: string, windowStart: Date, end: Date): Promise<Map<string, number>> {
+	const counts = new Map<string, number>();
+	if (!eventId) return counts;
+	try {
+		const rows = await db.select({ startsAt: bookingReservations.startsAt }).from(bookingReservations).where(and(eq(bookingReservations.eventId, eventId), gte(bookingReservations.startsAt, Math.floor(windowStart.getTime() / 1000)), lte(bookingReservations.startsAt, Math.floor(end.getTime() / 1000))));
+		for (const row of rows) {
+			const key = new Date(row.startsAt * 1000).toISOString();
+			counts.set(key, (counts.get(key) ?? 0) + 1);
+		}
+	} catch (error) {
+		if (!isMissingTableError(error)) throw error;
+	}
+	return counts;
 }

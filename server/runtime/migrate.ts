@@ -25,7 +25,7 @@ export async function applyMigrations(database: SqliteDatabase, migrationsDir: s
 	}
 	const files = (await readdir(migrationsDir)).filter((name) => name.endsWith(".sql")).sort();
 	// Anything the journal does not list (hand-written migrations) runs after it, in name order.
-	const names = [...order.filter((name) => files.includes(name)), ...files.filter((name) => !order.includes(name))];
+	const names = [...order.filter((name) => files.includes(name)), ...files.filter((name) => !order.includes(name))].sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10));
 
 	const ran: string[] = [];
 	for (const name of names) {

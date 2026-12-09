@@ -10,6 +10,12 @@ function integerIn(value: unknown, min: number, max: number, fallback: number): 
 	return Number.isInteger(value) && (value as number) >= min && (value as number) <= max ? (value as number) : null;
 }
 
+/** Seats per slot on an event; absent means the historical single seat. Null marks an invalid request. */
+export function parseBookingCapacityInput(value: unknown): number | null {
+	if (value === undefined || value === null || value === "") return 1;
+	return Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 100 ? value as number : null;
+}
+
 /** Rule fields from an event request; undefined when the request leaves them out, null when one is invalid. */
 export function parseBookingRulesInput(value: unknown): BookingRules | null | undefined {
 	if (!value || typeof value !== "object") return undefined;

@@ -3281,5 +3281,15 @@
 	"booking.year.legend.partial": "Bloqueado en parte",
 	"booking.year.legend.override": "Horario especial",
 	"booking.year.legend.booked": "Completo",
-	"booking.year.legend.closed": "Cerrado"
+	"booking.year.legend.closed": "Cerrado",
+	"booking.blocks.nth": "Ocurrencia",
+	"booking.blocks.last": "Último",
+	"booking.blocks.repeatMonthlyNth": "Mensual en un día de la semana",
+	"booking.editor.capacity": "Cupos por horario",
+	"booking.editor.capacityHint": "Cuántas personas pueden reservar la misma hora.",
+	"booking.editor.capacityPerSlot": "{count} cupos por horario",
+	"booking.editor.differentHours": "Horarios distintos por día",
+	"booking.year.selectWeekday": "Seleccionar todos los {day} de este mes",
+	"public.slotsLeft": "Quedan {count} cupos",
+	"public.slotFull": "Lleno"
 }

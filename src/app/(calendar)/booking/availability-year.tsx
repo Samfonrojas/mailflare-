@@ -6,6 +6,7 @@ import { useLanguage } from "@/components/language-provider";
 import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Field, Input } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { zonedDateFields } from "@/lib/time/utils";
+import { bookingBlockAppliesOnDate } from "@/lib/booking/blocks-utils";
 import type { BookingBlock } from "@/lib/booking/types";
 import type { TranslationKey } from "@/lib/i18n/types";
 import type { BookingForm } from "./types";
@@ -45,9 +46,7 @@ function monthDays(month: string): string[] {
 }
 
 function blockOnDate(block: BookingBlock, date: string): boolean {
-	if (date < block.startDate || (block.endDate && date > block.endDate)) return false;
-	if (block.repeat === "weekly" && !block.weekdays.includes(new Date(`${date}T00:00:00Z`).getUTCDay())) return false;
-	return true;
+	return bookingBlockAppliesOnDate(block, date);
 }
 
 function datesBetween(start: string, end: string): string[] {
@@ -158,7 +157,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 		return "working";
 	}
 
-	function select(date: string, shiftKey: boolean) {
+	function select(date: string, shiftKey: boolean, multi: boolean) {
 		setError("");
 		setHoursOpen(false);
 		if (shiftKey && anchor) {
@@ -167,7 +166,34 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 			return;
 		}
 		setAnchor(date);
+		if (multi) {
+			setSelected((current) => current.includes(date) ? current.filter((item) => item !== date) : [...current, date].sort());
+			return;
+		}
 		setSelected((current) => current.length === 1 && current[0] === date ? [] : [date]);
+	}
+
+	function toggleDates(dates: string[]) {
+		setError("");
+		setHoursOpen(false);
+		setAnchor(null);
+		setSelected((current) => {
+			const all = dates.length > 0 && dates.every((date) => current.includes(date));
+			const next = new Set(current);
+			for (const date of dates) {
+				if (all) next.delete(date);
+				else next.add(date);
+			}
+			return [...next].sort();
+		});
+	}
+
+	function selectWeekday(month: string, weekday: number) {
+		toggleDates(monthDays(month).filter((date) => date && date >= today && new Date(`${date}T00:00:00Z`).getUTCDay() === weekday));
+	}
+
+	function selectMonth(month: string) {
+		toggleDates(monthDays(month).filter((date) => date && date >= today));
 	}
 
 	async function reloadBlocks() {
@@ -263,9 +289,9 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 			</div>
 			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 				{Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`).map((month) => <section key={month} className="rounded-xl border border-line p-3">
-					<h3 className="mb-2 text-sm font-semibold text-fg">{new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`))}</h3>
-					<div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">{WEEKLY_HEADERS.map((weekday) => <span key={weekday} aria-hidden="true">{narrowWeekday(weekday)}</span>)}</div>
-					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={selected.includes(date)} aria-label={`${date}, ${t(STATUS_LABELS[statusFor(date)])}`} onClick={(event) => select(date, event.shiftKey)} className={`h-11 w-full min-w-0 rounded-md p-0 text-xs font-medium sm:h-9 xl:h-8 ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""} ${date === today ? "underline underline-offset-2" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
+					<h3 className="mb-2 text-sm font-semibold text-fg"><Button type="button" variant="ghost" size="sm" title={t("booking.year.markNotWorking")} onClick={() => selectMonth(month)} className="h-auto min-h-11 w-full justify-center px-1 py-1 text-sm font-semibold text-fg lg:min-h-0 lg:justify-start lg:py-0">{new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`))}</Button></h3>
+					<div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">{WEEKLY_HEADERS.map((weekday) => <Button key={weekday} type="button" variant="ghost" size="sm" aria-label={t("booking.year.selectWeekday", { day: t(`calendar.weekdayShort.${weekday}` as TranslationKey) })} onClick={() => selectWeekday(month, weekday)} className="h-8 w-full min-w-0 justify-center p-0 text-xs text-fg-muted lg:h-5">{narrowWeekday(weekday)}</Button>)}</div>
+					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={selected.includes(date)} aria-label={`${date}, ${t(STATUS_LABELS[statusFor(date)])}`} onClick={(event) => select(date, event.shiftKey, event.ctrlKey || event.metaKey)} className={`h-11 w-full min-w-0 rounded-md p-0 text-xs font-medium sm:h-9 xl:h-8 ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""} ${date === today ? "underline underline-offset-2" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
 				</section>)}
 			</div>
 			{selected.length > 0 && <div className="mt-5 rounded-2xl border border-line p-4">

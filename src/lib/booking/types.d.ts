@@ -16,9 +16,15 @@ export type BookingEventInput = {
 
 export type BookingTimeRange = { startTime: string; endTime: string };
 
+/** Per-weekday replacement for the base timeRanges; a present but empty list closes that weekday. */
+export type BookingWeekdayRanges = Record<number, BookingTimeRange[]>;
+
 export type BookingEventRecord = BookingEventInput & {
 	id: string;
 	userId: string;
+	weekdayRanges?: BookingWeekdayRanges;
+	/** Seats a guest can take at the same start time; missing rows behave like a single seat. */
+	capacity?: number;
 };
 
 export type BookingAvailabilityMode = "weekly" | "explicit";
@@ -51,8 +57,10 @@ export type BookingBlock = {
 	allDay: boolean;
 	startTime: string | null;
 	endTime: string | null;
-	repeat: "none" | "weekly";
+	repeat: "none" | "weekly" | "monthly-nth";
 	weekdays: number[];
+	/** For monthly-nth, 1–5 or -1 for the last such weekday of the month. */
+	nth?: number;
 };
 
 export type BookingBusyInterval = {
@@ -62,6 +70,6 @@ export type BookingBusyInterval = {
 	bookingEventId?: string | null;
 };
 
-export type BookingSlot = { startsAt: string; endsAt: string; localDate: string; time: string };
+export type BookingSlot = { startsAt: string; endsAt: string; localDate: string; time: string; remaining: number; capacity: number };
 
 export type ExistingCalendarEvent = typeof import("@/db/schema").calendarEvents.$inferSelect;

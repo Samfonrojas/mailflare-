@@ -253,6 +253,13 @@
       "when": 1796230405742,
       "tag": "0035_skinny_vengeance",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1796840322002,
+      "tag": "0036_booking_capacity",
+      "breakpoints": true
     }
   ]
 }

@@ -3259,5 +3259,15 @@
 	"booking.year.legend.partial": "Partly blocked",
 	"booking.year.legend.override": "Open hours",
 	"booking.year.legend.booked": "Fully booked",
-	"booking.year.legend.closed": "Closed"
+	"booking.year.legend.closed": "Closed",
+	"booking.blocks.nth": "Occurrence",
+	"booking.blocks.last": "Last",
+	"booking.blocks.repeatMonthlyNth": "Monthly on a weekday",
+	"booking.editor.capacity": "Seats per slot",
+	"booking.editor.capacityHint": "How many guests can book the same time.",
+	"booking.editor.capacityPerSlot": "{count} seats per slot",
+	"booking.editor.differentHours": "Different hours per day",
+	"booking.year.selectWeekday": "Select all {day} in this month",
+	"public.slotsLeft": "{count} seats left",
+	"public.slotFull": "Full"
 }

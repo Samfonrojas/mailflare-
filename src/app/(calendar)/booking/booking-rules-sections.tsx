@@ -30,7 +30,7 @@ function SectionHeading({ open, label, onClick }: { open: boolean; label: string
 export function BookingRulesSection({ form, activeSection, onToggle, onChange }: SectionProps) {
 	const { t } = useLanguage();
 	const open = activeSection === "rules";
-	const summary = [`${form.minNoticeMinutes} ${t("booking.editor.minutes")}`, `${form.maxDaysAhead} ${t("booking.editor.days")}`, form.maxPerDay ? `${t("booking.editor.maxPerDay")}: ${form.maxPerDay}` : "", form.availabilityMode === "explicit" ? t("booking.editor.modeExplicit") : ""].filter(Boolean).join(" · ");
+	const summary = [`${form.minNoticeMinutes} ${t("booking.editor.minutes")}`, `${form.maxDaysAhead} ${t("booking.editor.days")}`, `${t("booking.editor.capacity")}: ${form.capacity}`, form.maxPerDay ? `${t("booking.editor.maxPerDay")}: ${form.maxPerDay}` : "", form.availabilityMode === "explicit" ? t("booking.editor.modeExplicit") : ""].filter(Boolean).join(" · ");
 	return <section className={sectionClass}>
 		<SectionHeading open={open} label={t("booking.editor.rules")} onClick={() => onToggle("rules")} />
 		{open ? <div className="mt-4 space-y-4">
@@ -50,7 +50,10 @@ export function BookingRulesSection({ form, activeSection, onToggle, onChange }:
 				<Field label={t("booking.editor.minNotice")} htmlFor="booking-rule-notice" hint={t("booking.editor.minutes")}><Input id="booking-rule-notice" type="number" min={0} max={10080} step={15} value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })} /></Field>
 				<Field label={t("booking.editor.maxDaysAhead")} htmlFor="booking-rule-ahead" hint={t("booking.editor.days")}><Input id="booking-rule-ahead" type="number" min={1} max={365} value={form.maxDaysAhead} onChange={(event) => onChange({ ...form, maxDaysAhead: Number(event.target.value) })} /></Field>
 			</div>
-			<Field label={t("booking.editor.maxPerDay")} htmlFor="booking-rule-per-day" hint={t("booking.editor.maxPerDayHint")}><Input id="booking-rule-per-day" type="number" min={1} max={100} value={form.maxPerDay ?? ""} placeholder={t("booking.editor.unlimited")} onChange={(event) => onChange({ ...form, maxPerDay: event.target.value === "" ? null : Number(event.target.value) })} /></Field>
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+				<Field label={t("booking.editor.capacity")} htmlFor="booking-rule-capacity" hint={t("booking.editor.capacityHint")}><Input id="booking-rule-capacity" type="number" min={1} max={100} step={1} value={form.capacity} onChange={(event) => onChange({ ...form, capacity: Number(event.target.value) })} /></Field>
+				<Field label={t("booking.editor.maxPerDay")} htmlFor="booking-rule-per-day" hint={t("booking.editor.maxPerDayHint")}><Input id="booking-rule-per-day" type="number" min={1} max={100} value={form.maxPerDay ?? ""} placeholder={t("booking.editor.unlimited")} onChange={(event) => onChange({ ...form, maxPerDay: event.target.value === "" ? null : Number(event.target.value) })} /></Field>
+			</div>
 		</div> : <Button type="button" variant="ghost" onClick={() => onToggle("rules")} className={summaryClass}><Clock3 className="h-4 w-4 shrink-0" />{summary}</Button>}
 	</section>;
 }

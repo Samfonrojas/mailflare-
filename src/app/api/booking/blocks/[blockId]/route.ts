@@ -5,7 +5,7 @@ import { bookingBlocks } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { hasValidSessionMutationOrigin } from "@/lib/auth/origin";
 import { toBookingBlock } from "@/lib/booking/blocks";
-import { parseBookingBlockInput } from "@/lib/booking/blocks-utils";
+import { parseBookingBlockInput, serializeBookingBlockWeekdays } from "@/lib/booking/blocks-utils";
 import { getEnv } from "@/lib/cloudflare";
 import { calendarAccessError } from "@/lib/calendar/api-auth";
 import { isMissingTableError } from "@/lib/database-errors";
@@ -37,7 +37,7 @@ export async function PATCH(request: Request, context: BookingBlockRouteContext)
 			startTime: input.startTime,
 			endTime: input.endTime,
 			repeat: input.repeat,
-			weekdays: JSON.stringify(input.weekdays),
+			weekdays: serializeBookingBlockWeekdays(input.weekdays, input.nth),
 			updatedAt: new Date(),
 		}).where(and(eq(bookingBlocks.id, owned.blockId), eq(bookingBlocks.userId, owned.user.id))).returning();
 		return block ? NextResponse.json({ block: toBookingBlock(block) }) : NextResponse.json({ error: "Time off not found" }, { status: 404 });

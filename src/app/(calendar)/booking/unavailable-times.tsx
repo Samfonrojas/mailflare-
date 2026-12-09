@@ -36,8 +36,9 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 	const [allDay, setAllDay] = useState(true);
 	const [startTime, setStartTime] = useState("12:00");
 	const [endTime, setEndTime] = useState("13:00");
-	const [repeat, setRepeat] = useState<"none" | "weekly">("none");
+	const [repeat, setRepeat] = useState<BookingBlock["repeat"]>("none");
 	const [weekdays, setWeekdays] = useState<number[]>([]);
+	const [nth, setNth] = useState(1);
 
 	useEffect(() => {
 		if (!open) return;
@@ -59,6 +60,7 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 		setEndTime("13:00");
 		setRepeat("none");
 		setWeekdays([]);
+		setNth(1);
 		setStartDate(todayIn(timeZone));
 	}
 
@@ -91,7 +93,8 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 					startTime: allDay ? null : startTime,
 					endTime: allDay ? null : endTime,
 					repeat,
-					weekdays: repeat === "weekly" ? weekdays : [],
+					weekdays: repeat === "none" ? [] : weekdays,
+					nth: repeat === "monthly-nth" ? nth : undefined,
 				}),
 			});
 			const data = await response.json() as { error?: string };
@@ -111,7 +114,7 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 		} catch { setError(t("booking.blocks.deleteFailed")); }
 	}
 
-	const canSave = !!startDate && (allDay || (!!startTime && !!endTime && endTime > startTime)) && (repeat === "none" || weekdays.length > 0);
+	const canSave = !!startDate && (allDay || (!!startTime && !!endTime && endTime > startTime)) && (repeat === "none" || weekdays.length > 0) && (repeat !== "monthly-nth" || weekdays.length === 1);
 
 	return <Dialog open={open} onOpenChange={handleOpenChange}>
 		<DialogContent className="w-full max-w-none max-h-dvh rounded-none p-4 overflow-y-auto sm:w-[min(640px,calc(100vw-32px))] sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl sm:p-6" closeClassName="flex min-h-11 min-w-11 items-center justify-center right-2 top-2 lg:min-h-0 lg:min-w-0 lg:right-4 lg:top-4 lg:p-1">
@@ -126,7 +129,7 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 					<div className="min-w-0 flex-1">
 						<p className="truncate text-sm font-medium text-fg">{block.label || (block.allDay ? t("booking.blocks.allDay") : `${block.startTime}–${block.endTime}`)}</p>
 						<p className="break-words text-xs text-fg-muted">
-							{block.startDate}{block.endDate && block.endDate !== block.startDate ? ` – ${block.endDate}` : ""}{!block.allDay && block.startTime && block.endTime ? ` · ${block.startTime}–${block.endTime}` : ""}{block.repeat === "weekly" ? ` · ${block.weekdays.map((day) => t(`calendar.weekdayShort.${day}` as TranslationKey)).join(", ")}` : ""}{!block.endDate ? ` · ${t("booking.blocks.forever")}` : ""} · {block.timeZone}
+							{block.startDate}{block.endDate && block.endDate !== block.startDate ? ` – ${block.endDate}` : ""}{!block.allDay && block.startTime && block.endTime ? ` · ${block.startTime}–${block.endTime}` : ""}{block.repeat === "monthly-nth" ? ` · ${t("booking.blocks.nth")} ${block.nth === -1 ? t("booking.blocks.last") : block.nth} · ${t(`calendar.weekdayShort.${block.weekdays[0]}` as TranslationKey)}` : block.repeat === "weekly" ? ` · ${block.weekdays.map((day) => t(`calendar.weekdayShort.${day}` as TranslationKey)).join(", ")}` : ""}{!block.endDate ? ` · ${t("booking.blocks.forever")}` : ""} · {block.timeZone}
 						</p>
 					</div>
 					<IconButton aria-label={t("booking.blocks.delete")} onClick={() => void remove(block)} className="inline-flex h-11 w-11 shrink-0 items-center justify-center lg:h-8 lg:w-8"><Trash2 className="h-4 w-4" /></IconButton>
@@ -146,10 +149,11 @@ export function UnavailableTimesDialog({ open, onOpenChange, onChanged }: Unavai
 					<Field label={t("booking.blocks.from")} htmlFor="booking-block-from"><Input id="booking-block-from" type="time" step={900} value={startTime} onChange={(event) => setStartTime(event.target.value)} /></Field>
 					<Field label={t("booking.blocks.to")} htmlFor="booking-block-to"><Input id="booking-block-to" type="time" step={900} value={endTime} onChange={(event) => setEndTime(event.target.value)} /></Field>
 				</div>}
-				<Field label={t("booking.blocks.repeat")} htmlFor="booking-block-repeat"><Select id="booking-block-repeat" value={repeat} onChange={(event) => setRepeat(event.target.value === "weekly" ? "weekly" : "none")}><option value="none">{t("booking.blocks.repeatNone")}</option><option value="weekly">{t("booking.blocks.repeatWeekly")}</option></Select></Field>
-				{repeat === "weekly" && <div>
+				<Field label={t("booking.blocks.repeat")} htmlFor="booking-block-repeat"><Select id="booking-block-repeat" value={repeat} onChange={(event) => { const value = event.target.value; setRepeat(value === "weekly" || value === "monthly-nth" ? value : "none"); if (value === "monthly-nth" && weekdays.length > 1) setWeekdays([weekdays[0]]); }}><option value="none">{t("booking.blocks.repeatNone")}</option><option value="weekly">{t("booking.blocks.repeatWeekly")}</option><option value="monthly-nth">{t("booking.blocks.repeatMonthlyNth")}</option></Select></Field>
+				{repeat === "monthly-nth" && <Field label={t("booking.blocks.nth")} htmlFor="booking-block-nth"><Select id="booking-block-nth" value={nth} onChange={(event) => setNth(Number(event.target.value))}>{[1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value}</option>)}<option value={-1}>{t("booking.blocks.last")}</option></Select></Field>}
+				{repeat !== "none" && <div>
 					<p className="text-sm font-medium text-fg-body">{t("booking.blocks.weekdays")}</p>
-					<div className="mt-2 flex flex-wrap gap-1.5">{WEEKDAYS.map((day) => <Button key={day} type="button" size="sm" variant={weekdays.includes(day) ? "default" : "outline"} aria-pressed={weekdays.includes(day)} onClick={() => setWeekdays((current) => current.includes(day) ? current.filter((value) => value !== day) : [...current, day].sort())} className="h-11 min-w-11 lg:h-8 lg:min-w-0">{t(`calendar.weekdayShort.${day}` as TranslationKey)}</Button>)}</div>
+					<div className="mt-2 flex flex-wrap gap-1.5">{WEEKDAYS.map((day) => <Button key={day} type="button" size="sm" variant={weekdays.includes(day) ? "default" : "outline"} aria-pressed={weekdays.includes(day)} onClick={() => setWeekdays((current) => repeat === "monthly-nth" ? current.includes(day) ? [] : [day] : current.includes(day) ? current.filter((value) => value !== day) : [...current, day].sort())} className="h-11 min-w-11 lg:h-8 lg:min-w-0">{t(`calendar.weekdayShort.${day}` as TranslationKey)}</Button>)}</div>
 					<p className="mt-1 text-xs text-fg-muted">{t("booking.blocks.forever")}</p>
 				</div>}
 				<Button type="button" disabled={!canSave || saving} onClick={() => void save()} className="min-h-11 w-full sm:w-auto lg:min-h-10">{saving ? t("booking.blocks.saving") : t("booking.blocks.save")}</Button>

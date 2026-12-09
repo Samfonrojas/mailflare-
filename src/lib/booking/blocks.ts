@@ -2,8 +2,8 @@ import { and, eq, inArray } from "drizzle-orm";
 import type { getDb } from "@/db";
 import { bookingBlocks } from "@/db/schema";
 import { isMissingTableError } from "@/lib/database-errors";
+import { parseBookingBlockWeekdays } from "./blocks-utils";
 import type { BookingBlock } from "./types";
-import { parseBookingWeekdays } from "./utils";
 
 type Db = ReturnType<typeof getDb>;
 
@@ -21,7 +21,7 @@ export function toBookingBlock(row: typeof bookingBlocks.$inferSelect): BookingB
 		startTime: row.startTime,
 		endTime: row.endTime,
 		repeat: row.repeat,
-		weekdays: parseBookingWeekdays(row.weekdays),
+		...parseBookingBlockWeekdays(row.weekdays),
 	};
 }
 

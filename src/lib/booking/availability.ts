@@ -40,7 +40,19 @@ export async function availableBookingSlots(env: CloudflareEnv, event: BookingEv
 	for (const occurrence of expandToolEvents(existing, windowStart, end, 5000, overridesById)) {
 		const row = byId.get(occurrence.seriesId);
 		if (!row) continue;
-		busy.push({ startsAt: new Date(occurrence.startsAt), endsAt: new Date(occurrence.endsAt), hostId: row.userId, bookingEventId: calendarEventBookingId(row, event) });
+		busy.push({ startsAt: new Date(occurrence.startsAt), endsAt: new Date(occurrence.endsAt), hostId: row.userId, bookingEventId: calendarEventBookingId(row, event), attendeeCount: attendeeCount(row.attendees) });
 	}
+	// Capacity lives in booking_event_rules.capacity_per_slot and the seats already taken are the attendee counts
+	// on the shared calendar event, so no reservation table is needed (D1 schema stays at 0110).
 	return computeBookingSlots({ event, rules, overrides, blocks, busy, now });
+}
+
+/** People in a shared booking event; a missing or malformed list counts as the historical single booking. */
+function attendeeCount(value: string | null | undefined): number {
+	try {
+		const parsed = JSON.parse(value ?? "[]");
+		return Array.isArray(parsed) && parsed.length > 0 ? parsed.length : 1;
+	} catch {
+		return 1;
+	}
 }

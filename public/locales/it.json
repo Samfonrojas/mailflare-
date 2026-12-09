@@ -2013,6 +2013,7 @@
 	"booking.loadingEllipsis": "Caricamento delle prenotazioni…",
 	"public.unavailable": "Questo incontro non è disponibile.",
 	"public.bookFailed": "Impossibile prenotare questo orario. Riprova.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "Questo orario non è più disponibile.",
 	"public.bookFailedShort": "Impossibile prenotare questo orario.",
 	"public.backToCalendar": "Torna al calendario",

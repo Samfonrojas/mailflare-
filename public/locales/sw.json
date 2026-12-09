@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "Inapakia miadi…",
 	"public.unavailable": "Mkutano huu haupatikani.",
 	"public.bookFailed": "Imeshindwa kuweka miadi ya wakati huu. Tafadhali jaribu tena.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Imeshindwa kuweka miadi ya wakati huu.",
 	"public.backToCalendar": "Rudi kwenye kalenda",

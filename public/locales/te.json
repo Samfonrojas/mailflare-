@@ -2000,6 +2000,7 @@
 	"booking.loadingEllipsis": "బుకింగ్‌లు లోడ్ అవుతున్నాయి…",
 	"public.unavailable": "ఈ సమావేశం అందుబాటులో లేదు.",
 	"public.bookFailed": "ఈ సమయాన్ని బుక్ చేయలేకపోయాం. దయచేసి మళ్లీ ప్రయత్నించండి.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "ఈ సమయాన్ని బుక్ చేయలేకపోయాం.",
 	"public.backToCalendar": "క్యాలెండర్‌కు తిరిగి వెళ్లండి",

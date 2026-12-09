@@ -6,7 +6,7 @@ import { sendBookingConfirmation } from "@/lib/booking/confirmation";
 import { allowBookingAttempt } from "@/lib/auth/rate-limit";
 import { pickGuestLocale } from "@/lib/booking/confirmation-utils";
 import type { PublicBookingRouteContext, PublicBookingSubmission } from "./types";
-import { loadPublicBookingEvent, parseBookingGuestEmails } from "./utils";
+import { loadPublicBookingEvent } from "./utils";
 
 export async function GET(request: Request, { params }: PublicBookingRouteContext) {
 	const { eventId } = await params;
@@ -25,13 +25,12 @@ export async function POST(request: Request, { params }: PublicBookingRouteConte
 	const name = typeof body?.name === "string" ? body.name.trim() : "";
 	const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
 	if (!name || name.length > 120 || !/^\S+@\S+\.\S+$/.test(email) || email.length > 254 || typeof body?.startsAt !== "string") return NextResponse.json({ error: "Enter your name, email, and a time." }, { status: 400 });
-	const guestEmails = parseBookingGuestEmails(body?.guestEmails, email);
 	const notes = typeof body?.notes === "string" ? body.notes.trim() : "";
-	if (!guestEmails || notes.length > 2000 || (body?.notes !== undefined && typeof body.notes !== "string")) return NextResponse.json({ error: "Check the guest emails and meeting notes." }, { status: 400 });
+	if (notes.length > 2000 || (body?.notes !== undefined && typeof body.notes !== "string")) return NextResponse.json({ error: "Check the meeting notes." }, { status: 400 });
 	const slots = await availableBookingSlots(getEnv(), found.event);
 	const slot = slots.find((item) => item.startsAt === body.startsAt);
 	if (!slot) return NextResponse.json({ error: "That time is no longer available." }, { status: 409 });
-	if (!(await createBookedCalendarEvents(getEnv(), found.event, name, email, slot.startsAt, slot.endsAt, guestEmails, notes))) return NextResponse.json({ error: "That time is no longer available." }, { status: 409 });
+	if (!(await createBookedCalendarEvents(getEnv(), found.event, name, email, slot.startsAt, slot.endsAt, notes))) return NextResponse.json({ error: "That time is no longer available." }, { status: 409 });
 	const locale = pickGuestLocale(/(?:^|;\s*)mailflare-locale=([^;]+)/.exec(request.headers.get("cookie") ?? "")?.[1], request.headers.get("accept-language"));
 	await sendBookingConfirmation(getEnv(), { event: found.event, hostName: found.hostName, guestName: name, guestEmail: email, notes, startsAt: slot.startsAt, endsAt: slot.endsAt, locale, publicOrigin: new URL(request.url).origin });
 	return NextResponse.json({ booked: true, startsAt: slot.startsAt, endsAt: slot.endsAt });

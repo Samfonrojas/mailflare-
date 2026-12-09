@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "Boekingen laden…",
 	"public.unavailable": "Deze vergadering is niet beschikbaar.",
 	"public.bookFailed": "Deze tijd kon niet worden geboekt. Probeer het opnieuw.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Deze tijd kon niet worden geboekt.",
 	"public.backToCalendar": "Terug naar agenda",

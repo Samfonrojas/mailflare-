@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "முன்பதிவுகள் ஏற்றப்படுகின்றன…",
 	"public.unavailable": "இந்தச் சந்திப்பு கிடைக்கவில்லை.",
 	"public.bookFailed": "இந்த நேரத்தை முன்பதிவு செய்ய இயலவில்லை. மீண்டும் முயலவும்.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "இந்த நேரத்தை முன்பதிவு செய்ய இயலவில்லை.",
 	"public.backToCalendar": "நாட்காட்டிக்குத் திரும்பு",

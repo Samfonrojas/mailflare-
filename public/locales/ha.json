@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "Ana loda ajiyar wuri…",
 	"public.unavailable": "Wannan taro ba ya samuwa.",
 	"public.bookFailed": "Ba a iya yin ajiyar wannan lokaci ba. Don Allah a sake gwadawa.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Ba a iya yin ajiyar wannan lokaci ba.",
 	"public.backToCalendar": "Koma zuwa kalanda",

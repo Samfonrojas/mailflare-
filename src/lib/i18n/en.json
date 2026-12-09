@@ -2052,6 +2052,7 @@
 	"booking.loadingEllipsis": "Loading bookings…",
 	"public.unavailable": "This meeting is unavailable.",
 	"public.bookFailed": "Could not book this time. Please try again.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Could not book this time.",
 	"public.backToCalendar": "Back to calendar",

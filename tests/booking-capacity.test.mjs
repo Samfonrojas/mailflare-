@@ -115,14 +115,16 @@ function insertBooking(db, index) {
 	insertCalendarEvent(db, { id: `booking-${index}`, title: `Intro with Guest ${index}`, description: `Booked by Guest ${index} (guest@example.net)\n\n${MARKER}` });
 }
 
-test("the insert writes up to five bookings for a slot and rejects the sixth", async (t) => {
+test("the insert shares one event across five bookings for a slot and rejects the sixth", async (t) => {
 	const { env, db } = await fixture(t, 5);
 	const event = bookingEvent();
 	for (let index = 0; index < 5; index++) {
 		assert.equal(await createBookedCalendarEvents(env, event, `Guest ${index}`, `guest${index}@example.net`, START, END), true, `booking ${index + 1}`);
 	}
+	assert.equal(db.prepare("SELECT count(*) AS n FROM calendar_events").get().n, 1);
+	assert.deepEqual(JSON.parse(db.prepare("SELECT attendees FROM calendar_events").get().attendees), ["guest0@example.net", "guest1@example.net", "guest2@example.net", "guest3@example.net", "guest4@example.net"]);
 	assert.equal(await createBookedCalendarEvents(env, event, "Guest 6", "guest6@example.net", START, END), false);
-	assert.equal(db.prepare("SELECT count(*) AS n FROM calendar_events").get().n, 5);
+	assert.equal(db.prepare("SELECT count(*) AS n FROM calendar_events").get().n, 1);
 });
 
 test("the insert keeps refusing a normal busy event when capacity is free", async (t) => {

@@ -2001,6 +2001,7 @@
 	"booking.loadingEllipsis": "Memuatkan tempahan…",
 	"public.unavailable": "Mesyuarat ini tidak tersedia.",
 	"public.bookFailed": "Tidak dapat menempah masa ini. Sila cuba lagi.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Tidak dapat menempah masa ini.",
 	"public.backToCalendar": "Kembali ke kalendar",

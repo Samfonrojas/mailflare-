@@ -1991,6 +1991,7 @@
 	"booking.loadingEllipsis": "Memuat pemesanan…",
 	"public.unavailable": "Pertemuan ini tidak tersedia.",
 	"public.bookFailed": "Tidak dapat memesan waktu ini. Silakan coba lagi.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Tidak dapat memesan waktu ini.",
 	"public.backToCalendar": "Kembali ke kalender",

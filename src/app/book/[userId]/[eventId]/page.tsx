@@ -36,8 +36,6 @@ export default function PublicBookingEventPage() {
 	const [selectedSlot, setSelectedSlot] = useState<BookingSlot | null>(null);
 	const [name, setName] = useState("");
 	const [email, setEmail] = useState("");
-	const [guestEmails, setGuestEmails] = useState("");
-	const [showGuests, setShowGuests] = useState(false);
 	const [notes, setNotes] = useState("");
 	const [loading, setLoading] = useState(true);
 	const [submitting, setSubmitting] = useState(false);
@@ -113,7 +111,7 @@ export default function PublicBookingEventPage() {
 		setSubmitting(true);
 		setError("");
 		try {
-			await submitPublicBooking(endpoint, selectedSlot.startsAt, name, email, guestEmails, notes);
+			await submitPublicBooking(endpoint, selectedSlot.startsAt, name, email, notes);
 			setDone(true);
 		} catch (cause) {
 			// The API keeps its stable English error strings; show the visitor a translated message.
@@ -138,7 +136,7 @@ export default function PublicBookingEventPage() {
 						<div className="mt-4 space-y-5 text-sm font-medium text-neutral-600 border-t border-neutral-100 pt-4">
 							<p className="flex items-start gap-3"><Clock3 size={18} className="shrink-0 text-neutral-600" />{t("public.minutes", { count: event.durationMinutes })}</p>
 							{event.location && <p className="flex items-start gap-3"><MapPin size={18} className="shrink-0 text-neutral-600" />{event.location}</p>}
-							{selectedSlot && <><p className="flex items-start gap-3"><CalendarDays size={18} className="shrink-0 text-neutral-600" /><span>{formatUserDate(selectedSlot.startsAt, { hour: "numeric", minute: "2-digit", hourCycle: "h23", timeZone })} – {formatUserDate(selectedSlot.endsAt, { hour: "numeric", minute: "2-digit", hourCycle: "h23", timeZone })}, {formatUserDate(selectedSlot.startsAt, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone })}</span></p><p className="flex items-start gap-3"><Globe2 size={18} className="shrink-0 text-neutral-600" />{timeZone.replaceAll("_", " ")}</p></>}
+							{selectedSlot && <><p className="flex items-start gap-3"><CalendarDays size={18} className="shrink-0 text-neutral-600" /><span>{formatUserDate(selectedSlot.startsAt, { hour: "numeric", minute: "2-digit", hourCycle: "h23", timeZone })} – {formatUserDate(selectedSlot.endsAt, { hour: "numeric", minute: "2-digit", hourCycle: "h23", timeZone })}, {formatUserDate(selectedSlot.startsAt, { weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone })}</span></p><p className="flex items-start gap-3"><Globe2 size={18} className="shrink-0 text-neutral-600" />{timeZone.replaceAll("_", " ")}</p><p className="flex items-start gap-3"><Users size={18} className="shrink-0 text-neutral-600" /><span>{t("public.slotsLeft", { count: selectedSlot.remaining })}</span></p></>}
 							{hostName && <p className="flex items-start gap-3"><Users size={18} className="shrink-0 text-neutral-600" /><span>{hostName}</span></p>}
 
 						</div>
@@ -158,7 +156,6 @@ export default function PublicBookingEventPage() {
 							<h2 className="text-2xl font-medium">{t("public.enterDetails")}</h2>
 							<label className="block text-sm font-medium text-neutral-700">{t("public.name")} <span aria-hidden="true">*</span><Input required value={name} onChange={(input) => setName(input.target.value)} maxLength={120} autoComplete="name" className="mt-2" /></label>
 							<label className="block text-sm font-medium text-neutral-700">{t("public.email")} <span aria-hidden="true">*</span><Input required type="email" value={email} onChange={(input) => setEmail(input.target.value)} maxLength={254} autoComplete="email" className="mt-2" /></label>
-							{showGuests ? <label className="block text-sm font-medium text-neutral-700">{t("public.guestEmails")} <span className="font-normal text-neutral-500">{t("public.commaSeparated")}</span><Input type="text" value={guestEmails} onChange={(input) => setGuestEmails(input.target.value)} placeholder="guest@example.com" className="mt-2" /></label> : <Button type="button" variant="outline" onClick={() => setShowGuests(true)} className="rounded-full text-blue-700">{t("public.addGuests")}</Button>}
 							<label className="block text-sm font-medium text-neutral-700">{t("public.notes")}<Textarea value={notes} onChange={(input) => setNotes(input.target.value)} maxLength={2000} rows={4} className="mt-2 resize-y" /></label>
 							{error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 							<Button type="submit" disabled={submitting || !name.trim() || !email.trim()} className="h-11 rounded-full bg-blue-600 px-7 text-sm font-medium hover:bg-blue-700">{submitting ? t("public.booking") : t("public.schedule")}</Button>

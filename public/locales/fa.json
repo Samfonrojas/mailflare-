@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "در حال بارگذاری رزروها…",
 	"public.unavailable": "این جلسه در دسترس نیست.",
 	"public.bookFailed": "رزرو این زمان ممکن نشد. دوباره تلاش کنید.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "رزرو این زمان ممکن نشد.",
 	"public.backToCalendar": "بازگشت به تقویم",

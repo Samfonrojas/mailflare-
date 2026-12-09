@@ -1991,6 +1991,7 @@
 	"booking.loadingEllipsis": "正在加载预约…",
 	"public.unavailable": "此会议不可用。",
 	"public.bookFailed": "无法预约此时间，请重试。",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "无法预约此时间。",
 	"public.backToCalendar": "返回日历",

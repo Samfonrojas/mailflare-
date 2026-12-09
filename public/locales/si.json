@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "වෙන් කිරීම් පූරණය වෙමින්…",
 	"public.unavailable": "මෙම රැස්වීම ලබා ගත නොහැක.",
 	"public.bookFailed": "මෙම වේලාව වෙන් කිරීමට නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "මෙම වේලාව වෙන් කිරීමට නොහැකි විය.",
 	"public.backToCalendar": "දින දර්ශනයට ආපසු",

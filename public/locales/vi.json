@@ -1991,6 +1991,7 @@
 	"booking.loadingEllipsis": "Đang tải các lịch hẹn…",
 	"public.unavailable": "Cuộc họp này không khả dụng.",
 	"public.bookFailed": "Không thể đặt giờ này. Vui lòng thử lại.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Không thể đặt giờ này.",
 	"public.backToCalendar": "Quay lại lịch",

@@ -45,6 +45,28 @@ export function concatText(...parts: Array<SQL | string>): SQL {
 	return dialect === "mysql" ? sql`concat(${sql.join(list, sql`, `)})` : sql.join(list, sql` || `);
 }
 
+/**
+ * Appends `value` to a JSON array text column unless it is already an element, so concurrent writers each add
+ * their own entry without duplicating one. Elements are compared as exact strings.
+ */
+export function jsonArrayAppendUnique(column: AnyColumn | SQL, value: string): SQL {
+	const element = sql`${value}`;
+	if (dialect === "postgres") {
+		return sql`case when exists (select 1 from jsonb_array_elements_text(${column}::jsonb) as elem(value) where elem.value = ${element}) then ${column} else (${column}::jsonb || to_jsonb(${element}::text))::text end`;
+	}
+	if (dialect === "mysql") {
+		return sql`case when json_contains(${column}, json_quote(${element})) then ${column} else json_array_append(${column}, '$', ${element}) end`;
+	}
+	return sql`case when exists (select 1 from json_each(${column}) where json_each.value = ${element}) then ${column} else json_insert(${column}, '$[#]', ${element}) end`;
+}
+
+/** Scalar length of a JSON array text column. */
+export function jsonArrayLength(column: AnyColumn | SQL): SQL {
+	if (dialect === "postgres") return sql`jsonb_array_length(${column}::jsonb)`;
+	if (dialect === "mysql") return sql`json_length(${column})`;
+	return sql`json_array_length(${column})`;
+}
+
 /** Boolean literals for `WHERE`: PostgreSQL rejects a bare `0` or `1` there. */
 export const matchNothing: SQL = sql`1 = 0`;
 export const matchEverything: SQL = sql`1 = 1`;

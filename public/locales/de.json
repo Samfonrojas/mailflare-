@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "Buchungen werden geladen…",
 	"public.unavailable": "Diese Besprechung ist nicht verfügbar.",
 	"public.bookFailed": "Dieser Zeitpunkt konnte nicht gebucht werden. Bitte versuchen Sie es erneut.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "Dieser Zeitraum ist nicht mehr verfügbar.",
 	"public.bookFailedShort": "Dieser Zeitpunkt konnte nicht gebucht werden.",
 	"public.backToCalendar": "Zurück zum Kalender",

@@ -2024,6 +2024,7 @@
 	"booking.loadingEllipsis": "Ładowanie rezerwacji…",
 	"public.unavailable": "To spotkanie jest niedostępne.",
 	"public.bookFailed": "Nie można zarezerwować tego terminu. Spróbuj ponownie.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Nie można zarezerwować tego terminu.",
 	"public.backToCalendar": "Wróć do kalendarza",

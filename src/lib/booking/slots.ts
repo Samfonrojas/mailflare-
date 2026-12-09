@@ -104,7 +104,7 @@ function bookingCounts(busy: BookingBusyInterval[], event: BookingEventRecord): 
 	for (const interval of busy) {
 		if (interval.bookingEventId !== event.id || !interval.hostId) continue;
 		const key = `${localDateOf(interval.startsAt, event.timeZone)}\u0000${interval.hostId}`;
-		counts.set(key, (counts.get(key) ?? 0) + 1);
+		counts.set(key, (counts.get(key) ?? 0) + (interval.attendeeCount ?? 1));
 	}
 	return counts;
 }
@@ -119,10 +119,14 @@ function bookingsForSlot(busy: BookingBusyInterval[], event: BookingEventRecord,
 	return busy.filter((interval) => interval.bookingEventId === event.id && interval.startsAt.getTime() === start.getTime() && interval.endsAt.getTime() === end.getTime());
 }
 
-function sameSlotBookingCount(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): number {
-	const matching = bookingsForSlot(busy, event, start, end);
-	const hosts = event.hostIds.length ? event.hostIds : [...new Set(matching.map((interval) => interval.hostId).filter(Boolean))];
-	return Math.max(0, ...hosts.map((hostId) => matching.filter((interval) => interval.hostId === hostId).length));
+/** Seats filled by bookings of this event at exactly this slot: one shared event holds all its attendees. */
+function sameSlotSeatCount(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): number {
+	const seats = new Map<string, number>();
+	for (const interval of bookingsForSlot(busy, event, start, end)) {
+		const hostId = interval.hostId ?? "";
+		seats.set(hostId, (seats.get(hostId) ?? 0) + (interval.attendeeCount ?? 1));
+	}
+	return Math.max(0, ...seats.values());
 }
 
 /**
@@ -175,9 +179,11 @@ export function computeBookingSlots({
 				if (blockConflicts(blocks ?? [], slot.startsAt, slot.endsAt)) continue;
 				const paddedStart = new Date(slot.startsAt.getTime() - resolvedRules.bufferBeforeMinutes * 60_000);
 				const paddedEnd = new Date(slot.endsAt.getTime() + resolvedRules.bufferAfterMinutes * 60_000);
-				if (sameSlotBookingCount(busy ?? [], event, slot.startsAt, slot.endsAt) >= resolvedRules.capacityPerSlot) continue;
+				const seatsTaken = sameSlotSeatCount(busy ?? [], event, slot.startsAt, slot.endsAt);
+				const remaining = Math.max(0, resolvedRules.capacityPerSlot - seatsTaken);
+				if (remaining <= 0) continue;
 				if (busyOverlaps(busy ?? [], event, paddedStart, paddedEnd)) continue;
-				slots.push({ startsAt: slot.startsAt.toISOString(), endsAt: slot.endsAt.toISOString(), localDate, time });
+				slots.push({ startsAt: slot.startsAt.toISOString(), endsAt: slot.endsAt.toISOString(), localDate, time, remaining, capacity: resolvedRules.capacityPerSlot });
 			}
 		}
 	}
@@ -217,6 +223,6 @@ export function bookingSlotAllowed({
 	if (dayAtLimit(localDate, event, resolvedRules.maxPerDay, counts)) return false;
 	const paddedStart = new Date(startsAt.getTime() - resolvedRules.bufferBeforeMinutes * 60_000);
 	const paddedEnd = new Date(endsAt.getTime() + resolvedRules.bufferAfterMinutes * 60_000);
-	if (sameSlotBookingCount(busy ?? [], event, startsAt, endsAt) >= resolvedRules.capacityPerSlot) return false;
+	if (sameSlotSeatCount(busy ?? [], event, startsAt, endsAt) >= resolvedRules.capacityPerSlot) return false;
 	return !busyOverlaps(busy ?? [], event, paddedStart, paddedEnd);
 }

@@ -2001,6 +2001,7 @@
 	"booking.loadingEllipsis": "예약 불러오는 중…",
 	"public.unavailable": "이 미팅을 사용할 수 없습니다.",
 	"public.bookFailed": "이 시간을 예약할 수 없습니다. 다시 시도해 주세요.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "이 시간을 예약할 수 없습니다.",
 	"public.backToCalendar": "캘린더로 돌아가기",

@@ -68,8 +68,10 @@ export type BookingBusyInterval = {
 	endsAt: Date;
 	hostId?: string;
 	bookingEventId?: string | null;
+	/** People in a shared booking event; missing means one for events created before group bookings. */
+	attendeeCount?: number;
 };
 
-export type BookingSlot = { startsAt: string; endsAt: string; localDate: string; time: string };
+export type BookingSlot = { startsAt: string; endsAt: string; localDate: string; time: string; remaining: number; capacity: number };
 
 export type ExistingCalendarEvent = typeof import("@/db/schema").calendarEvents.$inferSelect;

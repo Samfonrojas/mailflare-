@@ -2046,6 +2046,7 @@
 	"booking.loadingEllipsis": "جارٍ تحميل الحجوزات…",
 	"public.unavailable": "هذا الاجتماع غير متاح.",
 	"public.bookFailed": "تعذّر حجز هذا الوقت. يُرجى المحاولة مرة أخرى.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "تعذّر حجز هذا الوقت.",
 	"public.backToCalendar": "العودة إلى التقويم",

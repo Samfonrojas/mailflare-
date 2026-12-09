@@ -24,8 +24,9 @@ async function findHostMailbox(env: CloudflareEnv, userId: string): Promise<{ id
 
 /**
  * Emails the booker a confirmation with an invite.ics, from the event owner's mailbox, so replies reach the host and
- * a Sent copy is kept. Guests the booker added are not mailed: the public page does not verify addresses, so mailing
- * them would let anyone send mail from the host's address to third parties. Delivery goes through the outbound queue a few seconds later,
+ * a Sent copy is kept. Only the booker is mailed: the public page does not verify addresses, so mailing other
+ * participants would let anyone send mail from the host's address to third parties. They are recorded as attendees
+ * of the shared calendar event instead. Delivery goes through the outbound queue a few seconds later,
  * keeping the public booking request light. Never throws: the booking already stands.
  */
 export async function sendBookingConfirmation(

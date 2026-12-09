@@ -2000,6 +2000,7 @@
 	"booking.loadingEllipsis": "بکنگز لوڈ ہو رہی ہیں…",
 	"public.unavailable": "یہ ملاقات دستیاب نہیں ہے۔",
 	"public.bookFailed": "یہ وقت بک نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "یہ وقت بک نہیں ہو سکا۔",
 	"public.backToCalendar": "کیلنڈر پر واپس جائیں",

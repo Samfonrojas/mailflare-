@@ -2001,6 +2001,7 @@
 	"booking.loadingEllipsis": "กำลังโหลดการจอง…",
 	"public.unavailable": "การประชุมนี้ไม่พร้อมใช้งาน",
 	"public.bookFailed": "ไม่สามารถจองเวลานี้ได้ โปรดลองอีกครั้ง",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "ไม่สามารถจองเวลานี้ได้",
 	"public.backToCalendar": "กลับไปที่ปฏิทิน",

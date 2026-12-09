@@ -1945,6 +1945,7 @@
 	"booking.loadingEllipsis": "Randevular yükleniyor…",
 	"public.unavailable": "Bu toplantı kullanılamıyor.",
 	"public.bookFailed": "Bu saat için toplantı planlanamadı. Lütfen tekrar deneyin.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Bu saat için toplantı planlanamadı.",
 	"public.backToCalendar": "Takvime dön",

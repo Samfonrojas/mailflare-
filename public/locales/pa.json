@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "ਬੁਕਿੰਗਾਂ ਲੋਡ ਹੋ ਰਹੀਆਂ ਹਨ…",
 	"public.unavailable": "ਇਹ ਮੀਟਿੰਗ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।",
 	"public.bookFailed": "ਇਹ ਸਮਾਂ ਬੁੱਕ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "ਇਹ ਸਮਾਂ ਬੁੱਕ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।",
 	"public.backToCalendar": "ਕੈਲੰਡਰ ਵੱਲ ਵਾਪਸ ਜਾਓ",

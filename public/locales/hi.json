@@ -2002,6 +2002,7 @@
 	"booking.loadingEllipsis": "बुकिंग लोड हो रही हैं…",
 	"public.unavailable": "यह बैठक उपलब्ध नहीं है।",
 	"public.bookFailed": "यह समय बुक नहीं हो सका। कृपया फिर से प्रयास करें।",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "यह समय बुक नहीं हो सका।",
 	"public.backToCalendar": "कैलेंडर पर वापस जाएँ",

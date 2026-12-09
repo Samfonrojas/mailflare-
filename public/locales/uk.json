@@ -2024,6 +2024,7 @@
 	"booking.loadingEllipsis": "Завантаження бронювань…",
 	"public.unavailable": "Ця зустріч недоступна.",
 	"public.bookFailed": "Не вдалося забронювати цей час. Спробуйте ще раз.",
+	"public.slotsLeft": "{count} seats left",
 	"public.slotUnavailable": "That time is no longer available.",
 	"public.bookFailedShort": "Не вдалося забронювати цей час.",
 	"public.backToCalendar": "Назад до календаря",

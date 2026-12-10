@@ -32,4 +32,6 @@ export const zLayer = {
 } as const;
 
 /** The app's emphasized easing curve. */
+export const overlayClass = "bg-black/35 dark:bg-black/55";
+
 export const easeEmphasized = "ease-[cubic-bezier(0.2,0.8,0.2,1)]";

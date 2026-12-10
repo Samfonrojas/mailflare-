@@ -4,8 +4,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Copy } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Input } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 
 export function CalendarSubscribeDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -43,27 +42,27 @@ export function CalendarSubscribeDialog({ open, onOpenChange }: { open: boolean;
 
 	return (
 		<Dialog open={open} onOpenChange={(next) => { if (!next) setUrl(""); onOpenChange(next); }}>
-			<DialogContent className="max-h-[calc(100vh-4rem)] w-[min(560px,calc(100vw-32px))] overflow-y-auto">
+			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>{t("calendar.subscribe.title")}</DialogTitle>
 					<DialogDescription>{t("calendar.subscribe.description")}</DialogDescription>
 				</DialogHeader>
 				{url ? (
-					<div className="space-y-4 text-sm text-neutral-700">
+					<div className="space-y-4 text-sm text-fg-body">
 						<div className="flex items-center gap-2">
-							<input readOnly value={url} aria-label={t("calendar.subscribe.link")} onFocus={(event) => event.currentTarget.select()} className="h-10 min-w-0 flex-1 rounded-lg border border-neutral-200 bg-neutral-50 px-3 text-xs" />
+							<Input readOnly value={url} aria-label={t("calendar.subscribe.link")} onFocus={(event) => event.currentTarget.select()} className="h-10 min-w-0 flex-1 text-xs" />
 							<Button onClick={() => void copy()} variant="outline" className="shrink-0 px-3"><Copy className="h-4 w-4" />{t("calendar.subscribe.copy")}</Button>
 						</div>
-						<p className="font-medium text-amber-900">{t("calendar.subscribe.once")}</p>
+						<p className="font-medium text-warning">{t("calendar.subscribe.once")}</p>
 						<ul className="list-disc space-y-1 pl-5">
 							<li>{t("calendar.subscribe.google")}</li>
 							<li>{t("calendar.subscribe.outlook")}</li>
 							<li>{t("calendar.subscribe.apple")}</li>
 						</ul>
-						<p className="text-neutral-500">{t("calendar.subscribe.revoke")}</p>
+						<p className="text-fg-muted">{t("calendar.subscribe.revoke")}</p>
 					</div>
 				) : (
-					<div className="space-y-4 text-sm text-neutral-700">
+					<div className="space-y-4 text-sm text-fg-body">
 						<p>{t("calendar.subscribe.explain")}</p>
 						<Button disabled={pending} onClick={() => void createLink()}>{t("calendar.subscribe.create")}</Button>
 					</div>

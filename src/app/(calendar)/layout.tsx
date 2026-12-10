@@ -4,7 +4,6 @@ import { SkipToContent } from "@/components/skip-to-content";
 import { Suspense, useEffect } from "react";
 import { SettingsModal } from "@/components/settings/settings-modal";
 import { usePathname } from "next/navigation";
-import { useLanguage } from "@/components/language-provider";
 import { AgentPanel } from "@/components/agent/agent-panel";
 import { AssistantButton } from "@/components/agent/use-assistant-panel";
 import { AssistantOpenContext } from "@/components/agent/assistant-open-state";
@@ -26,7 +25,6 @@ import { useAssistantAvailability } from "../(dashboard)/use-assistant-availabil
 import { RouteTitle } from "@/components/route-title";
 
 export default function CalendarLayout({ children }: { children: React.ReactNode }) {
-  const { t } = useLanguage();
   const pathname = usePathname();
   const { assistantOpen, setAssistantOpen, assistantFullSize, setAssistantFullSize } = useDashboardState();
   const assistantEnabled = useAssistantAvailability();
@@ -47,7 +45,7 @@ export default function CalendarLayout({ children }: { children: React.ReactNode
             <MailSearchProvider>
               <ShortcutsProvider>
                 <RouteTitle />
-              <div className="safe-area grid h-dvh grid-cols-[minmax(0,1fr)] overflow-hidden bg-[#f6f8fc]">
+              <div className="safe-area grid h-dvh grid-cols-[minmax(0,1fr)] overflow-hidden bg-canvas">
                 <SkipToContent />
                 <SidebarAside className="md:hidden"><CalendarMobileUpcoming /></SidebarAside>
                 <div className="flex min-h-0 min-w-0 flex-col">
@@ -67,7 +65,7 @@ export default function CalendarLayout({ children }: { children: React.ReactNode
                   </header>
                   <div className="flex min-h-0 min-w-0 flex-1 overflow-hidden">
                     <AssistantOpenContext.Provider value={assistantVisible}>
-                      <main id="main-content" tabIndex={-1} className="focus:outline-none min-h-0 min-w-0 flex-1 overflow-hidden bg-[#f6f8fc] overscroll-contain scrollbar-gutter-stable" aria-hidden={assistantVisible && assistantFullSize} inert={assistantVisible && assistantFullSize}>
+                      <main id="main-content" tabIndex={-1} className="focus:outline-none min-h-0 min-w-0 flex-1 overflow-hidden bg-canvas overscroll-contain scrollbar-gutter-stable" aria-hidden={assistantVisible && assistantFullSize} inert={assistantVisible && assistantFullSize}>
                         <div key={pathname} className="page-transition-enter h-full min-h-0">{children}</div>
                       </main>
                     </AssistantOpenContext.Provider>

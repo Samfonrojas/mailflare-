@@ -3,8 +3,7 @@
 import { useState } from "react";
 import toast from "react-hot-toast";
 import { useLanguage } from "@/components/language-provider";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { formatEventRange } from "./utils";
 import type { CalendarEvent } from "./types";
@@ -34,23 +33,23 @@ export function InviteResponseDialog({ event, onClose, onAnswered }: { event: Ca
 
 	return (
 		<Dialog open={event !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
-			<DialogContent className="max-h-[calc(100vh-4rem)] w-[min(480px,calc(100vw-32px))] overflow-y-auto">
+			<DialogContent>
 				{event && (
 					<>
 						<DialogHeader>
 							<DialogTitle className="break-words">{event.title}</DialogTitle>
 							<DialogDescription>{t("invite.pending")}</DialogDescription>
 						</DialogHeader>
-						<div className="space-y-1 text-sm text-neutral-700">
+						<div className="space-y-1 text-sm text-fg-body">
 							<p>{formatEventRange(event)}</p>
-							{event.location && <p className="break-words text-neutral-600">{event.location}</p>}
-							{event.description && <p className="whitespace-pre-wrap break-words text-neutral-600">{event.description}</p>}
+							{event.location && <p className="break-words text-fg-muted">{event.location}</p>}
+							{event.description && <p className="whitespace-pre-wrap break-words text-fg-muted">{event.description}</p>}
 						</div>
 						<div className="flex flex-wrap items-center gap-2">
 							<Button disabled={pending !== null} onClick={() => void respond("accepted")}>{t("invite.accept")}</Button>
 							<Button disabled={pending !== null} onClick={() => void respond("tentative")} variant="outline">{t("invite.maybe")}</Button>
 							<Button disabled={pending !== null} onClick={() => void respond("declined")} variant="outline">{t("invite.decline")}</Button>
-							<a href={`/inbox/${event.inviteMessageId}`} className="text-sm font-medium text-blue-700 hover:underline">{t("invite.openMessage")}</a>
+							<a href={`/inbox/${event.inviteMessageId}`} className="text-sm font-medium text-accent-strong hover:underline">{t("invite.openMessage")}</a>
 						</div>
 					</>
 				)}

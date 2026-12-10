@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import clsx from "clsx";
+import { Button, zLayer } from "@/design-system";
 import { useLanguage } from "@/components/language-provider";
 import { normalizeCalendarColor } from "@/lib/calendar/colors";
 import { formatUserDate } from "@/lib/time/utils";
@@ -38,10 +39,10 @@ export function MonthGrid({ month, today, events, currentTime, onSelectDay, onOp
 	}, [dates, events]);
 
 	return (
-		<div className="flex min-h-full min-w-[640px] flex-col">
-			<div className="sticky top-0 z-30 grid grid-cols-7 border-b border-neutral-200 bg-white">
+		<div className="flex min-h-full min-w-xl flex-col">
+			<div className={clsx(zLayer.menu, "sticky top-0 grid grid-cols-7 border-b border-line bg-surface")}>
 				{([0, 1, 2, 3, 4, 5, 6] as const).map((weekday) => (
-					<span key={weekday} className="px-2 py-2 text-xs font-medium text-neutral-600">{t(`calendar.weekdayShort.${weekday}`)}</span>
+					<span key={weekday} className="px-2 py-2 text-xs font-medium text-fg-body">{t(`calendar.weekdayShort.${weekday}`)}</span>
 				))}
 			</div>
 			<div className="grid flex-1 grid-cols-7 grid-rows-6">
@@ -51,27 +52,27 @@ export function MonthGrid({ month, today, events, currentTime, onSelectDay, onOp
 					const outside = key.slice(0, 7) !== monthKey;
 					const extra = list.length - MAX_VISIBLE;
 					return (
-						<div key={key} className="relative min-h-28 border-b border-l border-neutral-100 p-1">
-							<button type="button" aria-label={t("calendar.addEventOn", { date: formatUserDate(day, { dateStyle: "short" }) })} onClick={() => onSelectDay(day)} className="absolute inset-0 z-0 cursor-pointer" />
-							<button type="button" onClick={() => onOpenDay(day)} className={clsx("relative z-10 mx-auto mb-1 flex h-7 w-7 items-center justify-center rounded-full text-sm font-medium hover:bg-neutral-100",
-								key === todayKey ? "bg-blue-600 text-white hover:bg-blue-600" : outside ? "text-neutral-400" : "text-neutral-800")}>
+						<div key={key} className="relative min-h-28 border-b border-l border-line-subtle p-1">
+							<Button type="button" variant="ghost" size="icon" aria-label={t("calendar.addEventOn", { date: formatUserDate(day, { dateStyle: "short" }) })} onClick={() => onSelectDay(day)} className="absolute inset-0 z-0 h-full w-full cursor-crosshair rounded-xl p-0" />
+							<Button type="button" variant="ghost" size="sm" onClick={() => onOpenDay(day)} className={clsx("relative mx-auto mb-1 h-7 w-7 rounded-full p-0 text-sm font-medium hover:bg-surface-muted",
+								key === todayKey ? "bg-primary text-on-fill hover:bg-primary" : outside ? "text-fg-muted" : "text-fg")}>
 								{formatUserDate(day, { day: "numeric" })}
-							</button>
-							<div className="relative z-10 space-y-0.5">
+							</Button>
+							<div className="relative space-y-0.5">
 								{list.slice(0, MAX_VISIBLE).map((event) => {
 									const color = normalizeCalendarColor(event.color);
 									const past = new Date(event.endsAt).getTime() <= currentTime;
 									return (
-										<button key={`${event.id}-${event.startsAt}`} type="button" onClick={() => onEdit(event)} title={`${event.title} · ${formatEventRange(event)}`}
-											className={clsx("block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium hover:brightness-95", isPendingInvite(event) ? PENDING_EVENT_CLASSES : past ? PAST_EVENT_COLOR_CLASSES[color] : EVENT_COLOR_CLASSES[color])}>
+										<Button key={`${event.id}-${event.startsAt}`} type="button" variant="ghost" size="sm" onClick={() => onEdit(event)} title={`${event.title} · ${formatEventRange(event)}`}
+											className={clsx("block h-auto w-full justify-start truncate rounded-md px-1.5 py-0.5 text-left text-xs font-medium hover:brightness-95", isPendingInvite(event) ? PENDING_EVENT_CLASSES : past ? PAST_EVENT_COLOR_CLASSES[color] : EVENT_COLOR_CLASSES[color])}>
 											{event.title}
-										</button>
+										</Button>
 									);
 								})}
 								{extra > 0 && (
-									<button type="button" onClick={() => onOpenDay(day)} className="block w-full rounded px-1.5 text-left text-[11px] font-medium text-neutral-600 hover:bg-neutral-100">
+									<Button type="button" variant="ghost" size="sm" onClick={() => onOpenDay(day)} className="block h-auto w-full justify-start rounded-md px-1.5 py-0.5 text-left text-xs font-medium text-fg-body hover:bg-surface-muted">
 										{t("calendar.moreEvents", { count: extra })}
-									</button>
+									</Button>
 								)}
 							</div>
 						</div>

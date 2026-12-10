@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import clsx from "clsx";
 import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
-import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Field, Input } from "@/design-system";
+import { Alert, Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Field, IconButton, Input, Select } from "@/design-system";
 import { authFetch } from "@/lib/auth/client";
 import { zonedDateFields } from "@/lib/time/utils";
 import { bookingBlockAppliesOnDate } from "@/lib/booking/blocks-utils";
@@ -13,6 +14,7 @@ import type { BookingForm } from "./types";
 
 type SavedBlock = BookingBlock & { id: string; userId: string; label: string };
 type DayStatus = "working" | "blocked" | "partial" | "override" | "closed" | "booked";
+type CalendarView = "year" | "month";
 
 type AvailabilityYearDialogProps = {
 	open: boolean;
@@ -107,6 +109,9 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 	const now = new Date();
 	const today = zonedDateFields(now, form.timeZone).toISOString().slice(0, 10);
 	const [year, setYear] = useState(() => zonedDateFields(now, form.timeZone).getUTCFullYear());
+	// Purely visual state: which view shows and which month is enlarged. Saving logic is shared by both views.
+	const [view, setView] = useState<CalendarView>("year");
+	const [monthIndex, setMonthIndex] = useState(() => zonedDateFields(now, form.timeZone).getUTCMonth());
 	const [blocks, setBlocks] = useState<SavedBlock[]>([]);
 	const [slotDates, setSlotDates] = useState<{ eventId: string | null; dates: Set<string> }>({ eventId: null, dates: new Set() });
 	const [selected, setSelected] = useState<string[]>([]);
@@ -117,6 +122,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 	const [error, setError] = useState("");
 	const [saving, setSaving] = useState(false);
 	const horizonEnd = addDays(today, Math.max(0, form.maxDaysAhead - 1));
+	const visibleMonth = `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
 
 	useEffect(() => {
 		if (!open) return;
@@ -196,6 +202,16 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 		toggleDates(monthDays(month).filter((date) => date && date >= today));
 	}
 
+	function goPrevious() {
+		if (view === "year") { setYear((value) => value - 1); return; }
+		if (monthIndex === 0) { setMonthIndex(11); setYear((value) => value - 1); } else setMonthIndex(monthIndex - 1);
+	}
+
+	function goNext() {
+		if (view === "year") { setYear((value) => value + 1); return; }
+		if (monthIndex === 11) { setMonthIndex(0); setYear((value) => value + 1); } else setMonthIndex(monthIndex + 1);
+	}
+
 	async function reloadBlocks() {
 		const response = await authFetch(eventId ? `/api/booking/blocks?eventId=${encodeURIComponent(eventId)}` : "/api/booking/blocks");
 		if (!response.ok) return;
@@ -272,6 +288,16 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 		setSelected([]);
 	}
 
+	function dayButton(date: string, large: boolean) {
+		const status = statusFor(date);
+		const isSelected = selected.includes(date);
+		return <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={isSelected} aria-label={`${date}, ${t(STATUS_LABELS[status])}`} onClick={(event) => select(date, event.shiftKey, event.ctrlKey || event.metaKey)} className={clsx("w-full min-w-0 rounded-md p-0 font-medium", large ? "h-10 text-sm" : "h-8 text-xs", STATUS_CLASSES[status], isSelected && "ring-2 ring-focus", date === today && "underline underline-offset-2")}>{Number(date.slice(-2))}</Button>;
+	}
+
+	function weekdayHeaders(month: string, large = false) {
+		return <div className={clsx("grid grid-cols-7 gap-1 text-center text-xs text-fg-muted", large && "gap-1.5")}>{WEEKLY_HEADERS.map((weekday) => <Button key={weekday} type="button" variant="ghost" size="sm" aria-label={t("booking.year.selectWeekday", { day: t(`calendar.weekdayShort.${weekday}` as TranslationKey) })} onClick={() => selectWeekday(month, weekday)} className="h-5 w-full min-w-0 p-0 text-xs text-fg-muted">{narrowWeekday(weekday)}</Button>)}</div>;
+	}
+
 	return <Dialog open={open} onOpenChange={onOpenChange}>
 		<DialogContent className="w-[min(1120px,calc(100vw-32px))] max-w-none">
 			<DialogHeader>
@@ -281,19 +307,26 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 			{error && <Alert tone="danger" role="alert" className="mb-4">{error}</Alert>}
 			<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 				<div className="flex items-center gap-2">
-					<Button type="button" variant="outline" size="sm" aria-label={t("booking.year.prevYear")} onClick={() => setYear((value) => value - 1)}><ChevronLeft className="h-4 w-4" /></Button>
-					<span className="min-w-16 text-center text-sm font-semibold text-fg">{year}</span>
-					<Button type="button" variant="outline" size="sm" aria-label={t("booking.year.nextYear")} onClick={() => setYear((value) => value + 1)}><ChevronRight className="h-4 w-4" /></Button>
+					<IconButton aria-label={view === "month" ? t("calendar.previousMonth") : t("booking.year.prevYear")} onClick={goPrevious}><ChevronLeft className="h-4 w-4" aria-hidden="true" /></IconButton>
+					<span className="min-w-16 text-center text-sm font-semibold text-fg">{view === "month" ? new Intl.DateTimeFormat("es", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${visibleMonth}-01T12:00:00Z`)) : year}</span>
+					<IconButton aria-label={view === "month" ? t("calendar.nextMonth") : t("booking.year.nextYear")} onClick={goNext}><ChevronRight className="h-4 w-4" aria-hidden="true" /></IconButton>
 				</div>
-				<div className="flex flex-wrap gap-x-4 gap-y-1">{LEGEND.map((item) => <span key={item.status} className="inline-flex items-center gap-1.5 text-xs text-fg-muted"><span className={`h-2.5 w-2.5 rounded-full ${DOT_CLASSES[item.status]}`} />{t(item.key)}</span>)}</div>
+				<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+					<div className="w-32"><Field label={t("booking.year.view")} htmlFor="booking-year-view" spacing="sm"><Select id="booking-year-view" value={view} onChange={(event) => setView(event.target.value === "month" ? "month" : "year")}><option value="year">{t("booking.year.viewYear")}</option><option value="month">{t("booking.year.viewMonth")}</option></Select></Field></div>
+					<div className="flex flex-wrap gap-x-4 gap-y-1">{LEGEND.map((item) => <span key={item.status} className="inline-flex items-center gap-1.5 text-xs text-fg-muted"><span className={clsx("h-2.5 w-2.5 rounded-full", DOT_CLASSES[item.status])} aria-hidden="true" />{t(item.key)}</span>)}</div>
+				</div>
 			</div>
-			<div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+			{view === "year" ? <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 				{Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`).map((month) => <section key={month} className="rounded-xl border border-line p-3">
 					<h3 className="mb-2 text-sm font-semibold text-fg"><Button type="button" variant="ghost" size="sm" title={t("booking.year.markNotWorking")} onClick={() => selectMonth(month)} className="px-1 text-sm font-semibold text-fg">{new Intl.DateTimeFormat("es", { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`))}</Button></h3>
-					<div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">{WEEKLY_HEADERS.map((weekday) => <Button key={weekday} type="button" variant="ghost" size="sm" aria-label={t("booking.year.selectWeekday", { day: t(`calendar.weekdayShort.${weekday}` as TranslationKey) })} onClick={() => selectWeekday(month, weekday)} className="h-5 w-full min-w-0 p-0 text-xs text-fg-muted">{narrowWeekday(weekday)}</Button>)}</div>
-					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={selected.includes(date)} aria-label={`${date}, ${t(STATUS_LABELS[statusFor(date)])}`} onClick={(event) => select(date, event.shiftKey, event.ctrlKey || event.metaKey)} className={`h-8 w-full min-w-0 rounded-md p-0 text-xs font-medium ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""} ${date === today ? "underline underline-offset-2" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
+					{weekdayHeaders(month)}
+					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? dayButton(date, false) : <span key={`blank-${dayIndex}`} />)}</div>
 				</section>)}
-			</div>
+			</div> : <section className="mx-auto w-full max-w-xl rounded-2xl border border-line p-4">
+				<h3 className="mb-3 text-base font-semibold capitalize text-fg">{new Intl.DateTimeFormat("es", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${visibleMonth}-01T12:00:00Z`))}</h3>
+				{weekdayHeaders(visibleMonth, true)}
+				<div className="mt-1.5 grid grid-cols-7 gap-1.5">{monthDays(visibleMonth).map((date, dayIndex) => date ? dayButton(date, true) : <span key={`blank-${dayIndex}`} />)}</div>
+			</section>}
 			{selected.length > 0 && <div className="mt-5 rounded-2xl border border-line p-4">
 				<p className="text-sm font-medium text-fg">{t("booking.year.selected", { count: selected.length })}</p>
 				{!eventId && <p className="mt-1 text-xs text-fg-muted">{t("booking.year.noEvent")}</p>}

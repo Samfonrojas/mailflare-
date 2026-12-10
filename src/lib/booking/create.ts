@@ -2,6 +2,7 @@ import { and, asc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { calendarEvents } from "@/db/schema";
 import { charIndex, concatText, jsonArrayAppendUnique, jsonArrayLength } from "@/db/sql";
+import { OFF_CALENDAR_RESPONSES } from "@/lib/calendar/response-status";
 import { newId } from "@/lib/ids";
 import { getBookingBlocksForHosts } from "./blocks";
 import { bookingMarker } from "./markers";
@@ -100,11 +101,13 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 		? sql`and not (busy.${sql.identifier("starts_at")} = ${startSeconds} and busy.${sql.identifier("ends_at")} = ${endSeconds} and busy.${sql.identifier("description")} like ${event.id ? `%${bookingMarker(event.id)}%` : null})`
 		: sql``;
 	const hostList = sql.join(hostIds.map((id) => sql`${id}`), sql`, `);
+	// The same events availableBookingSlots ignores: declined, cancelled and not-yet-answered ones are not on the calendar.
+	const offCalendar = sql.join(OFF_CALENDAR_RESPONSES.map((status) => sql`${status}`), sql`, `);
 	// The INSERT guards hosts that need a new event. When every host already has one, the same guard has to run
 	// before appending to those shared rows: a personal event added since then must still block the slot.
 	if (shared.size && !freshHosts.length) {
 		const busy = await db.get(sql`select 1 as busy from ${calendarEvents} busy where busy.${sql.identifier("user_id")} in (${hostList}) and busy.${sql.identifier("repeat")} = 'none'
-			and (busy.${sql.identifier("response_status")} is null or busy.${sql.identifier("response_status")} <> 'needs-action')
+			and (busy.${sql.identifier("response_status")} is null or busy.${sql.identifier("response_status")} not in (${offCalendar}))
 			and busy.${sql.identifier("starts_at")} < ${conflictEnd} and busy.${sql.identifier("ends_at")} > ${conflictStart} ${sameSlotExclusion} limit 1`);
 		if (busy) return false;
 	}
@@ -116,7 +119,7 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 					${JSON.stringify(shared.size ? attendees : [guestEmail])}, ${event.color}, 'none', '[]', '[]', ${event.timeZone}, ${startSeconds}, ${endSeconds}, ${nowSeconds}, ${nowSeconds}
 				from (${requested}) requested_hosts
 				where (select count(*) from ${calendarEvents} busy where busy.${sql.identifier("user_id")} in (${hostList}) and busy.${sql.identifier("repeat")} = 'none'
-					and (busy.${sql.identifier("response_status")} is null or busy.${sql.identifier("response_status")} <> 'needs-action')
+					and (busy.${sql.identifier("response_status")} is null or busy.${sql.identifier("response_status")} not in (${offCalendar}))
 					and busy.${sql.identifier("starts_at")} < ${conflictEnd} and busy.${sql.identifier("ends_at")} > ${conflictStart} ${sameSlotExclusion}) = 0
 				and ${occupied} < ${capacity}`);
 		}

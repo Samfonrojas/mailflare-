@@ -12,4 +12,4 @@ export type PublicBookingEvent = {
 	timeZone: string;
 };
 
-export type BookingSlot = { startsAt: string; endsAt: string; localDate: string; time: string };
+export type BookingSlot = { startsAt: string; endsAt: string; localDate: string; time: string; remaining?: number; capacity?: number };

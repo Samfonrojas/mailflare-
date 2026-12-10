@@ -187,12 +187,6 @@
       ]
     },
     {
-      "name": "0021_add_api_keys_prefix_index.sql",
-      "statements": [
-        "CREATE INDEX IF NOT EXISTS idx_api_keys_prefix ON api_keys(prefix);"
-      ]
-    },
-    {
       "name": "0021_add_mailbox_signature.sql",
       "statements": [
         "ALTER TABLE `mailboxes` ADD `signature` text;"
@@ -391,96 +385,11 @@
       ]
     },
     {
-      "name": "0041_add_calendar_event_color.sql",
-      "statements": [
-        "ALTER TABLE `calendar_events` ADD `color` text NOT NULL DEFAULT 'blue';"
-      ]
-    },
-    {
-      "name": "0042_add_jmap_mailbox_revisions.sql",
-      "statements": [
-        "CREATE TABLE `jmap_mailbox_revisions` (\n\t`mailbox_id` text PRIMARY KEY NOT NULL,\n\t`revision` integer NOT NULL DEFAULT 0\n);",
-        "CREATE INDEX `mailboxes_user_idx` ON `mailboxes` (`user_id`);",
-        "CREATE TRIGGER `jmap_messages_ai` AFTER INSERT ON `messages`\nWHEN NEW.mailbox_id IS NOT NULL BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_messages_au` AFTER UPDATE ON `messages`\nWHEN NEW.mailbox_id IS NOT NULL BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_messages_au_old` AFTER UPDATE OF mailbox_id ON `messages`\nWHEN OLD.mailbox_id IS NOT NULL AND OLD.mailbox_id IS NOT NEW.mailbox_id BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_messages_ad` AFTER DELETE ON `messages`\nWHEN OLD.mailbox_id IS NOT NULL BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_folders_ai` AFTER INSERT ON `folders` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_folders_au` AFTER UPDATE ON `folders` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_folders_au_old` AFTER UPDATE OF mailbox_id ON `folders`\nWHEN OLD.mailbox_id IS NOT NEW.mailbox_id BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_folders_ad` AFTER DELETE ON `folders` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_mailboxes_au` AFTER UPDATE ON `mailboxes` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_mailbox_aliases_ai` AFTER INSERT ON `mailbox_aliases` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_mailbox_aliases_au` AFTER UPDATE ON `mailbox_aliases` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_mailbox_aliases_au_old` AFTER UPDATE OF mailbox_id ON `mailbox_aliases`\nWHEN OLD.mailbox_id IS NOT NEW.mailbox_id BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
-        "CREATE TRIGGER `jmap_mailbox_aliases_ad` AFTER DELETE ON `mailbox_aliases` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;"
-      ]
-    },
-    {
-      "name": "0043_cloud_attachment_links.sql",
-      "statements": [
-        "ALTER TABLE app_settings ADD COLUMN outbound_attachment_max_mb integer NOT NULL DEFAULT 25;",
-        "CREATE TABLE shared_attachment_links (\n\tid text PRIMARY KEY NOT NULL,\n\tattachment_id text NOT NULL UNIQUE REFERENCES message_attachments(id) ON DELETE CASCADE,\n\texpires_at integer NOT NULL,\n\tcreated_at integer NOT NULL\n);"
-      ]
-    },
-    {
-      "name": "0044_add_calendar_repeat.sql",
-      "statements": [
-        "ALTER TABLE `calendar_events` ADD `repeat` text NOT NULL DEFAULT 'none';",
-        "ALTER TABLE `calendar_events` ADD `repeat_until` integer;"
-      ]
-    },
-    {
-      "name": "0045_add_calendar_repeat_days.sql",
-      "statements": [
-        "ALTER TABLE `calendar_events` ADD `repeat_days` text NOT NULL DEFAULT '[]';",
-        "ALTER TABLE `calendar_events` ADD `repeat_anchor_day` integer;"
-      ]
-    },
-    {
-      "name": "0046_add_calendar_excluded_occurrences.sql",
-      "statements": [
-        "ALTER TABLE `calendar_events` ADD `excluded_occurrences` text NOT NULL DEFAULT '[]';"
-      ]
-    },
-    {
-      "name": "0047_add_calendar_time_zone.sql",
-      "statements": [
-        "ALTER TABLE `calendar_events` ADD `time_zone` text;"
-      ]
-    },
-    {
       "name": "0047_add_message_list_indexes.sql",
       "statements": [
         "CREATE INDEX IF NOT EXISTS `messages_inbox_page_idx` ON `messages` (`mailbox_id`, `status`, `folder_id`, `created_at` DESC, `id` DESC);",
         "CREATE INDEX IF NOT EXISTS `messages_thread_key_idx` ON `messages` (`mailbox_id`, `status`, `folder_id`, coalesce(`thread_id`, `id`), `created_at`);",
         "CREATE INDEX IF NOT EXISTS `messages_mailbox_thread_key_idx` ON `messages` (`mailbox_id`, coalesce(`thread_id`, `id`));"
-      ]
-    },
-    {
-      "name": "0048_add_user_time_zone.sql",
-      "statements": [
-        "ALTER TABLE `users` ADD `time_zone` text;"
-      ]
-    },
-    {
-      "name": "0049_add_booking_events.sql",
-      "statements": [
-        "CREATE TABLE `booking_events` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL REFERENCES `users`(`id`) ON DELETE cascade,\n\t`name` text NOT NULL,\n\t`slug` text NOT NULL DEFAULT '',\n\t`description` text NOT NULL DEFAULT '',\n\t`color` text NOT NULL DEFAULT '#2563eb',\n\t`host_ids` text NOT NULL DEFAULT '[]',\n\t`duration_minutes` integer NOT NULL,\n\t`location` text NOT NULL DEFAULT '',\n\t`weekdays` text NOT NULL DEFAULT '[1,2,3,4,5]',\n\t`start_time` text NOT NULL DEFAULT '09:00',\n\t`end_time` text NOT NULL DEFAULT '17:00',\n\t`time_ranges` text NOT NULL DEFAULT '[{\"startTime\":\"09:00\",\"endTime\":\"17:00\"}]',\n\t`time_zone` text NOT NULL DEFAULT 'UTC',\n\t`enabled` integer NOT NULL DEFAULT 1,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
-        "CREATE INDEX `booking_events_user_idx` ON `booking_events` (`user_id`);",
-        "CREATE UNIQUE INDEX `booking_events_user_slug_idx` ON `booking_events` (`user_id`, `slug`);",
-        "ALTER TABLE `users` ADD COLUMN `booking_username` text;",
-        "CREATE UNIQUE INDEX `users_booking_username_idx` ON `users` (`booking_username`);"
-      ]
-    },
-    {
-      "name": "0050_add_primary_admin.sql",
-      "statements": [
-        "ALTER TABLE `users` ADD `is_primary_admin` integer DEFAULT false NOT NULL;",
-        "ALTER TABLE `users` ADD `can_manage_domains` integer DEFAULT false NOT NULL;",
-        "ALTER TABLE `users` ADD `can_manage_users` integer DEFAULT false NOT NULL;",
-        "UPDATE `users` SET `is_primary_admin` = 1\nWHERE `id` = (\n  SELECT `id` FROM `users` WHERE `role` = 'admin'\n  ORDER BY `disabled` ASC, `created_at` ASC LIMIT 1\n);",
-        "UPDATE `users` SET `is_primary_admin` = 1\nWHERE `role` = 'admin'\n  AND `id` = (\n    SELECT `id` FROM `users` WHERE `role` = 'admin'\n    ORDER BY `disabled` ASC, `created_at` ASC LIMIT 1\n  )\n  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `is_primary_admin` = 1);"
       ]
     },
     {
@@ -1028,19 +937,212 @@
       ]
     },
     {
-      "name": "0109_booking_availability.sql",
+      "name": "0109_approve_own_sends.sql",
       "statements": [
-        "CREATE TABLE `booking_blocks` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL,\n\t`label` text DEFAULT '' NOT NULL,\n\t`time_zone` text DEFAULT 'UTC' NOT NULL,\n\t`start_date` text NOT NULL,\n\t`end_date` text,\n\t`all_day` integer DEFAULT true NOT NULL,\n\t`start_time` text,\n\t`end_time` text,\n\t`repeat` text DEFAULT 'none' NOT NULL,\n\t`weekdays` text DEFAULT '[]' NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade\n);",
-        "CREATE INDEX `booking_blocks_user_idx` ON `booking_blocks` (`user_id`);",
-        "CREATE TABLE `booking_date_overrides` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`event_id` text NOT NULL,\n\t`date` text NOT NULL,\n\t`time_ranges` text DEFAULT '[]' NOT NULL,\n\t`created_at` integer NOT NULL,\n\tFOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON UPDATE no action ON DELETE cascade\n);",
-        "CREATE UNIQUE INDEX `booking_date_overrides_event_date_idx` ON `booking_date_overrides` (`event_id`,`date`);",
-        "CREATE TABLE `booking_event_rules` (\n\t`event_id` text PRIMARY KEY NOT NULL,\n\t`buffer_before_minutes` integer DEFAULT 0 NOT NULL,\n\t`buffer_after_minutes` integer DEFAULT 0 NOT NULL,\n\t`min_notice_minutes` integer DEFAULT 60 NOT NULL,\n\t`max_days_ahead` integer DEFAULT 14 NOT NULL,\n\t`max_per_day` integer,\n\t`availability_mode` text DEFAULT 'weekly' NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON UPDATE no action ON DELETE cascade\n);"
+        "ALTER TABLE `api_keys` ADD `can_approve_own_sends` integer DEFAULT false NOT NULL;",
+        "ALTER TABLE \"agent_draft_metadata\" ADD COLUMN \"creator_mcp_key_id\" text;"
+      ]
+    },
+    {
+      "name": "0110_backup_restore_state.sql",
+      "statements": [
+        "CREATE TABLE \"backup_restore_state\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"status\" text NOT NULL,\n\t\"safety_backup_key\" text\n);"
+      ]
+    },
+    {
+      "name": "0111_conversation_labels.sql",
+      "statements": [
+        "CREATE TABLE `conversation_labels` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`folder_id` text NOT NULL,\n\t`mailbox_id` text NOT NULL,\n\t`thread_key` text NOT NULL,\n\t`created_at` integer NOT NULL,\n\tFOREIGN KEY (`folder_id`) REFERENCES `folders`(`id`) ON UPDATE no action ON DELETE cascade,\n\tFOREIGN KEY (`mailbox_id`) REFERENCES `mailboxes`(`id`) ON UPDATE no action ON DELETE cascade\n);",
+        "CREATE UNIQUE INDEX `conversation_labels_folder_thread_idx` ON `conversation_labels` (`folder_id`,`thread_key`);",
+        "CREATE INDEX `conversation_labels_mailbox_thread_idx` ON `conversation_labels` (`mailbox_id`,`thread_key`);",
+        "INSERT INTO `conversation_labels` (`id`, `folder_id`, `mailbox_id`, `thread_key`, `created_at`)\nSELECT 'clbl_' || min(`id`), `folder_id`, `mailbox_id`, coalesce(`thread_id`, `id`), cast(strftime('%s','now') as integer)\nFROM `messages`\nWHERE `folder_id` IS NOT NULL AND `mailbox_id` IS NOT NULL\nGROUP BY `folder_id`, `mailbox_id`, coalesce(`thread_id`, `id`);",
+        "UPDATE `messages` SET `folder_id` = NULL WHERE `folder_id` IS NOT NULL;"
+      ]
+    },
+    {
+      "name": "0112_vacation_responder.sql",
+      "statements": [
+        "ALTER TABLE `mailboxes` ADD `auto_reply_start_at` integer;",
+        "ALTER TABLE `mailboxes` ADD `auto_reply_end_at` integer;",
+        "ALTER TABLE `mailboxes` ADD `auto_reply_activated_at` integer;"
+      ]
+    },
+    {
+      "name": "0113_shared_files_settings.sql",
+      "statements": [
+        "ALTER TABLE `app_settings` ADD `shared_files_notice_enabled` integer NOT NULL DEFAULT 0;",
+        "ALTER TABLE `app_settings` ADD `shared_files_notice_text` text;",
+        "ALTER TABLE `app_settings` ADD `shared_files_link_days` integer NOT NULL DEFAULT 30;",
+        "ALTER TABLE `app_settings` ADD `shared_files_notice_locale` text;",
+        "ALTER TABLE `app_settings` ADD `shared_files_card_style` text NOT NULL DEFAULT 'card';"
+      ]
+    },
+    {
+      "name": "0114_direct_attach_limit.sql",
+      "statements": [
+        "ALTER TABLE `app_settings` ADD `outbound_direct_attach_mb` integer NOT NULL DEFAULT 20;"
+      ]
+    },
+    {
+      "name": "0115_dav_contacts_enabled.sql",
+      "statements": [
+        "ALTER TABLE `app_settings` ADD `dav_contacts_enabled` integer NOT NULL DEFAULT 0;",
+        "UPDATE `app_settings` SET `dav_contacts_enabled` = `dav_enabled`;"
+      ]
+    },
+    {
+      "name": "0116_calendar_event_rrule.sql",
+      "statements": [
+        "ALTER TABLE `calendar_events` ADD `rrule` text;",
+        "ALTER TABLE `calendar_events` ADD `recurrence_id` integer;",
+        "ALTER TABLE `calendar_events` ADD `dav_object_id` text;",
+        "ALTER TABLE `calendar_events` ADD `all_day` integer DEFAULT false NOT NULL;",
+        "CREATE INDEX `calendar_events_dav_object_idx` ON `calendar_events` (`dav_object_id`);",
+        "DROP TRIGGER IF EXISTS `dav_changes_calendar_events_ai`;",
+        "DROP TRIGGER IF EXISTS `dav_changes_calendar_events_au`;",
+        "DROP TRIGGER IF EXISTS `dav_changes_calendar_events_ad`;",
+        "CREATE TRIGGER `dav_changes_calendar_events_ai` AFTER INSERT ON `calendar_events` BEGIN\n\tINSERT INTO dav_changes (collection_id, object_key, change_type)\n\tVALUES ('cal:' || NEW.user_id, coalesce(NEW.dav_object_id, NEW.id), CASE WHEN NEW.dav_object_id IS NULL OR NEW.dav_object_id = NEW.id THEN 'created' ELSE 'updated' END);\nEND;",
+        "CREATE TRIGGER `dav_changes_calendar_events_au` AFTER UPDATE ON `calendar_events`\nWHEN OLD.user_id <> NEW.user_id OR OLD.mailbox_id IS NOT NEW.mailbox_id OR OLD.title IS NOT NEW.title OR OLD.description IS NOT NEW.description OR OLD.location IS NOT NEW.location OR OLD.attendees IS NOT NEW.attendees OR OLD.color IS NOT NEW.color OR OLD.repeat IS NOT NEW.repeat OR OLD.repeat_days IS NOT NEW.repeat_days OR OLD.excluded_occurrences IS NOT NEW.excluded_occurrences OR OLD.time_zone IS NOT NEW.time_zone OR OLD.response_status IS NOT NEW.response_status OR OLD.invite_message_id IS NOT NEW.invite_message_id OR OLD.invite_sender IS NOT NEW.invite_sender OR OLD.attendee_responses IS NOT NEW.attendee_responses OR OLD.repeat_anchor_day IS NOT NEW.repeat_anchor_day OR OLD.repeat_until IS NOT NEW.repeat_until OR OLD.starts_at IS NOT NEW.starts_at OR OLD.ends_at IS NOT NEW.ends_at OR OLD.reminder_minutes IS NOT NEW.reminder_minutes OR OLD.invite_sequence IS NOT NEW.invite_sequence OR OLD.event_sequence IS NOT NEW.event_sequence OR OLD.repeat_interval IS NOT NEW.repeat_interval OR OLD.repeat_weekday IS NOT NEW.repeat_weekday OR OLD.repeat_week IS NOT NEW.repeat_week OR OLD.updated_at IS NOT NEW.updated_at OR OLD.rrule IS NOT NEW.rrule OR OLD.recurrence_id IS NOT NEW.recurrence_id OR OLD.dav_object_id IS NOT NEW.dav_object_id OR OLD.all_day IS NOT NEW.all_day BEGIN\n\tINSERT INTO dav_changes (collection_id, object_key, change_type)\n\tSELECT 'cal:' || OLD.user_id, OLD.id, 'destroyed' WHERE OLD.user_id <> NEW.user_id AND (OLD.dav_object_id IS NULL OR OLD.dav_object_id = OLD.id);\n\tINSERT INTO dav_changes (collection_id, object_key, change_type)\n\tVALUES ('cal:' || NEW.user_id, coalesce(NEW.dav_object_id, NEW.id), CASE WHEN OLD.user_id <> NEW.user_id AND (NEW.dav_object_id IS NULL OR NEW.dav_object_id = NEW.id) THEN 'created' ELSE 'updated' END);\n\tINSERT INTO dav_changes (collection_id, object_key, change_type)\n\tSELECT 'cal:' || OLD.user_id, coalesce(OLD.dav_object_id, OLD.id), 'updated'\n\tWHERE OLD.user_id = NEW.user_id AND coalesce(OLD.dav_object_id, OLD.id) <> coalesce(NEW.dav_object_id, NEW.id);\nEND;",
+        "CREATE TRIGGER `dav_changes_calendar_events_ad` AFTER DELETE ON `calendar_events` BEGIN\n\tINSERT INTO dav_changes (collection_id, object_key, change_type)\n\tSELECT 'cal:' || OLD.user_id, OLD.id, 'destroyed' WHERE OLD.dav_object_id IS NULL OR OLD.dav_object_id = OLD.id;\n\tINSERT INTO dav_changes (collection_id, object_key, change_type)\n\tSELECT 'cal:' || OLD.user_id, OLD.dav_object_id, 'updated'\n\tWHERE OLD.dav_object_id <> OLD.id AND EXISTS (SELECT 1 FROM calendar_events WHERE id = OLD.dav_object_id);\nEND;"
+      ]
+    },
+    {
+      "name": "0117_dav_change_names.sql",
+      "statements": [
+        "ALTER TABLE `dav_changes` ADD `resource_name` text;",
+        "DROP TRIGGER IF EXISTS `dav_changes_calendar_events_ad`;",
+        "DROP TRIGGER IF EXISTS `dav_changes_cards_ad`;",
+        "CREATE TRIGGER `dav_changes_calendar_events_bd` BEFORE DELETE ON `calendar_events` BEGIN\n\tINSERT INTO dav_changes (collection_id, object_key, change_type, resource_name)\n\tSELECT 'cal:' || OLD.user_id, OLD.id, 'destroyed', (SELECT name FROM dav_calendar_objects WHERE id = OLD.id) WHERE OLD.dav_object_id IS NULL OR OLD.dav_object_id = OLD.id;\nEND;",
+        "CREATE TRIGGER `dav_changes_calendar_events_ad` AFTER DELETE ON `calendar_events` BEGIN\n\tINSERT INTO dav_changes (collection_id, object_key, change_type)\n\tSELECT 'cal:' || OLD.user_id, OLD.dav_object_id, 'updated'\n\tWHERE OLD.dav_object_id <> OLD.id AND EXISTS (SELECT 1 FROM calendar_events WHERE id = OLD.dav_object_id);\nEND;",
+        "CREATE TRIGGER `dav_changes_cards_ad` AFTER DELETE ON `dav_cards` BEGIN\n\tINSERT INTO dav_changes (collection_id, object_key, change_type, resource_name) VALUES (OLD.collection_id, OLD.id, 'destroyed', OLD.name);\nEND;",
+        "CREATE INDEX `dav_calendar_objects_user_size_idx` ON `dav_calendar_objects` (`user_id`,`size`);",
+        "DROP INDEX `dav_calendar_objects_user_idx`;",
+        "CREATE INDEX `dav_cards_user_size_idx` ON `dav_cards` (`user_id`,`size`);",
+        "DROP INDEX `dav_cards_user_idx`;"
+      ]
+    },
+    {
+      "name": "0118_contacts_dav_card.sql",
+      "statements": [
+        "ALTER TABLE `contacts` ADD `dav_card_id` text;",
+        "CREATE INDEX `contacts_dav_card_idx` ON `contacts` (`dav_card_id`);",
+        "ALTER TABLE `dav_collections` ADD `seed_started_at` integer;",
+        "ALTER TABLE `dav_collections` ADD `seed_cursor` text;"
+      ]
+    },
+    {
+      "name": "0119_starred_and_thread_indexes.sql",
+      "statements": [
+        "CREATE INDEX `messages_starred_idx` ON `messages` (`mailbox_id`,`starred`,`created_at` DESC,`id` DESC);",
+        "DROP INDEX IF EXISTS `messages_thread_idx`;",
+        "CREATE INDEX `messages_thread_idx` ON `messages` (`mailbox_id`,`thread_id`,`id`);"
+      ]
+    },
+    {
+      "name": "0121_booking_availability.sql",
+      "statements": [
+        "CREATE TABLE IF NOT EXISTS `booking_blocks` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL,\n\t`label` text DEFAULT '' NOT NULL,\n\t`time_zone` text DEFAULT 'UTC' NOT NULL,\n\t`start_date` text NOT NULL,\n\t`end_date` text,\n\t`all_day` integer DEFAULT true NOT NULL,\n\t`start_time` text,\n\t`end_time` text,\n\t`repeat` text DEFAULT 'none' NOT NULL,\n\t`weekdays` text DEFAULT '[]' NOT NULL,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade\n);",
+        "CREATE INDEX IF NOT EXISTS `booking_blocks_user_idx` ON `booking_blocks` (`user_id`);",
+        "CREATE TABLE IF NOT EXISTS `booking_date_overrides` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`event_id` text NOT NULL,\n\t`date` text NOT NULL,\n\t`time_ranges` text DEFAULT '[]' NOT NULL,\n\t`created_at` integer NOT NULL,\n\tFOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON UPDATE no action ON DELETE cascade\n);",
+        "CREATE UNIQUE INDEX IF NOT EXISTS `booking_date_overrides_event_date_idx` ON `booking_date_overrides` (`event_id`,`date`);",
+        "CREATE TABLE IF NOT EXISTS `booking_event_rules` (\n\t`event_id` text PRIMARY KEY NOT NULL,\n\t`buffer_before_minutes` integer DEFAULT 0 NOT NULL,\n\t`buffer_after_minutes` integer DEFAULT 0 NOT NULL,\n\t`min_notice_minutes` integer DEFAULT 60 NOT NULL,\n\t`max_days_ahead` integer DEFAULT 14 NOT NULL,\n\t`max_per_day` integer,\n\t`availability_mode` text DEFAULT 'weekly' NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`event_id`) REFERENCES `booking_events`(`id`) ON UPDATE no action ON DELETE cascade\n);"
       ]
     },
     {
       "name": "0120_booking_capacity.sql",
       "statements": [
         "ALTER TABLE `booking_event_rules` ADD `capacity_per_slot` integer DEFAULT 1 NOT NULL;"
+      ]
+    },
+    {
+      "name": "0021_add_api_keys_prefix_index.sql",
+      "statements": [
+        "CREATE INDEX IF NOT EXISTS idx_api_keys_prefix ON api_keys(prefix);"
+      ]
+    },
+    {
+      "name": "0041_add_calendar_event_color.sql",
+      "statements": [
+        "ALTER TABLE `calendar_events` ADD `color` text NOT NULL DEFAULT 'blue';"
+      ]
+    },
+    {
+      "name": "0042_add_jmap_mailbox_revisions.sql",
+      "statements": [
+        "CREATE TABLE `jmap_mailbox_revisions` (\n\t`mailbox_id` text PRIMARY KEY NOT NULL,\n\t`revision` integer NOT NULL DEFAULT 0\n);",
+        "CREATE INDEX `mailboxes_user_idx` ON `mailboxes` (`user_id`);",
+        "CREATE TRIGGER `jmap_messages_ai` AFTER INSERT ON `messages`\nWHEN NEW.mailbox_id IS NOT NULL BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_messages_au` AFTER UPDATE ON `messages`\nWHEN NEW.mailbox_id IS NOT NULL BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_messages_au_old` AFTER UPDATE OF mailbox_id ON `messages`\nWHEN OLD.mailbox_id IS NOT NULL AND OLD.mailbox_id IS NOT NEW.mailbox_id BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_messages_ad` AFTER DELETE ON `messages`\nWHEN OLD.mailbox_id IS NOT NULL BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_folders_ai` AFTER INSERT ON `folders` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_folders_au` AFTER UPDATE ON `folders` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_folders_au_old` AFTER UPDATE OF mailbox_id ON `folders`\nWHEN OLD.mailbox_id IS NOT NEW.mailbox_id BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_folders_ad` AFTER DELETE ON `folders` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_mailboxes_au` AFTER UPDATE ON `mailboxes` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_mailbox_aliases_ai` AFTER INSERT ON `mailbox_aliases` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_mailbox_aliases_au` AFTER UPDATE ON `mailbox_aliases` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (NEW.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_mailbox_aliases_au_old` AFTER UPDATE OF mailbox_id ON `mailbox_aliases`\nWHEN OLD.mailbox_id IS NOT NEW.mailbox_id BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;",
+        "CREATE TRIGGER `jmap_mailbox_aliases_ad` AFTER DELETE ON `mailbox_aliases` BEGIN\n\tINSERT INTO jmap_mailbox_revisions (mailbox_id, revision) VALUES (OLD.mailbox_id, 1)\n\tON CONFLICT(mailbox_id) DO UPDATE SET revision = revision + 1;\nEND;"
+      ]
+    },
+    {
+      "name": "0043_cloud_attachment_links.sql",
+      "statements": [
+        "ALTER TABLE app_settings ADD COLUMN outbound_attachment_max_mb integer NOT NULL DEFAULT 25;",
+        "CREATE TABLE shared_attachment_links (\n\tid text PRIMARY KEY NOT NULL,\n\tattachment_id text NOT NULL UNIQUE REFERENCES message_attachments(id) ON DELETE CASCADE,\n\texpires_at integer NOT NULL,\n\tcreated_at integer NOT NULL\n);"
+      ]
+    },
+    {
+      "name": "0044_add_calendar_repeat.sql",
+      "statements": [
+        "ALTER TABLE `calendar_events` ADD `repeat` text NOT NULL DEFAULT 'none';",
+        "ALTER TABLE `calendar_events` ADD `repeat_until` integer;"
+      ]
+    },
+    {
+      "name": "0045_add_calendar_repeat_days.sql",
+      "statements": [
+        "ALTER TABLE `calendar_events` ADD `repeat_days` text NOT NULL DEFAULT '[]';",
+        "ALTER TABLE `calendar_events` ADD `repeat_anchor_day` integer;"
+      ]
+    },
+    {
+      "name": "0046_add_calendar_excluded_occurrences.sql",
+      "statements": [
+        "ALTER TABLE `calendar_events` ADD `excluded_occurrences` text NOT NULL DEFAULT '[]';"
+      ]
+    },
+    {
+      "name": "0047_add_calendar_time_zone.sql",
+      "statements": [
+        "ALTER TABLE `calendar_events` ADD `time_zone` text;"
+      ]
+    },
+    {
+      "name": "0048_add_user_time_zone.sql",
+      "statements": [
+        "ALTER TABLE `users` ADD `time_zone` text;"
+      ]
+    },
+    {
+      "name": "0049_add_booking_events.sql",
+      "statements": [
+        "CREATE TABLE `booking_events` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL REFERENCES `users`(`id`) ON DELETE cascade,\n\t`name` text NOT NULL,\n\t`slug` text NOT NULL DEFAULT '',\n\t`description` text NOT NULL DEFAULT '',\n\t`color` text NOT NULL DEFAULT '#2563eb',\n\t`host_ids` text NOT NULL DEFAULT '[]',\n\t`duration_minutes` integer NOT NULL,\n\t`location` text NOT NULL DEFAULT '',\n\t`weekdays` text NOT NULL DEFAULT '[1,2,3,4,5]',\n\t`start_time` text NOT NULL DEFAULT '09:00',\n\t`end_time` text NOT NULL DEFAULT '17:00',\n\t`time_ranges` text NOT NULL DEFAULT '[{\"startTime\":\"09:00\",\"endTime\":\"17:00\"}]',\n\t`time_zone` text NOT NULL DEFAULT 'UTC',\n\t`enabled` integer NOT NULL DEFAULT 1,\n\t`created_at` integer NOT NULL,\n\t`updated_at` integer NOT NULL\n);",
+        "CREATE INDEX `booking_events_user_idx` ON `booking_events` (`user_id`);",
+        "CREATE UNIQUE INDEX `booking_events_user_slug_idx` ON `booking_events` (`user_id`, `slug`);",
+        "ALTER TABLE `users` ADD COLUMN `booking_username` text;",
+        "CREATE UNIQUE INDEX `users_booking_username_idx` ON `users` (`booking_username`);"
+      ]
+    },
+    {
+      "name": "0050_add_primary_admin.sql",
+      "statements": [
+        "ALTER TABLE `users` ADD `is_primary_admin` integer DEFAULT false NOT NULL;",
+        "ALTER TABLE `users` ADD `can_manage_domains` integer DEFAULT false NOT NULL;",
+        "ALTER TABLE `users` ADD `can_manage_users` integer DEFAULT false NOT NULL;",
+        "UPDATE `users` SET `is_primary_admin` = 1\nWHERE `id` = (\n  SELECT `id` FROM `users` WHERE `role` = 'admin'\n  ORDER BY `disabled` ASC, `created_at` ASC LIMIT 1\n);",
+        "UPDATE `users` SET `is_primary_admin` = 1\nWHERE `role` = 'admin'\n  AND `id` = (\n    SELECT `id` FROM `users` WHERE `role` = 'admin'\n    ORDER BY `disabled` ASC, `created_at` ASC LIMIT 1\n  )\n  AND NOT EXISTS (SELECT 1 FROM `users` WHERE `is_primary_admin` = 1);"
       ]
     }
   ]

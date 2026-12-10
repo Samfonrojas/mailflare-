@@ -33,10 +33,17 @@ function splitSql(sql) {
 }
 
 function readMigrations(directory, split) {
-	return readdirSync(directory)
-		.filter((name) => name.endsWith(".sql"))
-		.sort()
-		.map((name) => ({ name, statements: split(readFileSync(new URL(name, directory), "utf8")) }));
+	const files = readdirSync(directory).filter((name) => name.endsWith(".sql")).sort();
+	// A journal may deliberately apply a migration whose number sorts later than another one
+	// (a fork's re-numbered tables must exist before an earlier-numbered ALTER). Keep the
+	// journal order for listed files and fall back to name order for hand-written ones.
+	let order = [];
+	try {
+		const journal = JSON.parse(readFileSync(new URL("meta/_journal.json", directory), "utf8"));
+		order = (journal.entries ?? []).map((entry) => `${entry.tag}.sql`);
+	} catch { /* No journal: use the historical name order. */ }
+	const names = [...order.filter((name) => files.includes(name)), ...files.filter((name) => !order.includes(name))];
+	return names.map((name) => ({ name, statements: split(readFileSync(new URL(name, directory), "utf8")) }));
 }
 
 // PostgreSQL function bodies and MySQL trigger bodies contain semicolons, so those migrations are split only

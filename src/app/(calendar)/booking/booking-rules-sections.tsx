@@ -45,19 +45,19 @@ export function BookingRulesSection({ form, activeSection, onToggle, onChange }:
 		{open ? <div className="mt-4 space-y-3">
 			<p className="text-xs text-fg-muted">{t("booking.editor.rulesHint")}</p>
 			<Field label={t("booking.editor.availabilityMode")} htmlFor="booking-rule-mode" hint={t("booking.editor.modeHint")}>
-				<Select id="booking-rule-mode" value={form.availabilityMode} onChange={(event) => onChange({ ...form, availabilityMode: event.target.value === "explicit" ? "explicit" : "weekly" })}>
+				<Select id="booking-rule-mode" containerClassName="w-full" value={form.availabilityMode} onChange={(event) => onChange({ ...form, availabilityMode: event.target.value === "explicit" ? "explicit" : "weekly" })}>
 					<option value="weekly">{t("booking.editor.modeWeekly")}</option>
 					<option value="explicit">{t("booking.editor.modeExplicit")}</option>
 				</Select>
 			</Field>
 			<div className="grid gap-3 sm:grid-cols-2">
 				<Field label={`${t("booking.editor.bufferBefore")} (${minutesLabel})`} htmlFor="booking-rule-buffer-before">
-					<Select id="booking-rule-buffer-before" value={form.bufferBeforeMinutes} onChange={(event) => onChange({ ...form, bufferBeforeMinutes: Number(event.target.value) })}>
+					<Select id="booking-rule-buffer-before" containerClassName="w-full" value={form.bufferBeforeMinutes} onChange={(event) => onChange({ ...form, bufferBeforeMinutes: Number(event.target.value) })}>
 						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.bufferBeforeMinutes).map((minutes) => <option key={minutes} value={minutes}>{minutes}</option>)}
 					</Select>
 				</Field>
 				<Field label={`${t("booking.editor.bufferAfter")} (${minutesLabel})`} htmlFor="booking-rule-buffer-after">
-					<Select id="booking-rule-buffer-after" value={form.bufferAfterMinutes} onChange={(event) => onChange({ ...form, bufferAfterMinutes: Number(event.target.value) })}>
+					<Select id="booking-rule-buffer-after" containerClassName="w-full" value={form.bufferAfterMinutes} onChange={(event) => onChange({ ...form, bufferAfterMinutes: Number(event.target.value) })}>
 						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.bufferAfterMinutes).map((minutes) => <option key={minutes} value={minutes}>{minutes}</option>)}
 					</Select>
 				</Field>
@@ -65,12 +65,12 @@ export function BookingRulesSection({ form, activeSection, onToggle, onChange }:
 			<p className="text-xs text-fg-muted">{t("booking.editor.bufferHint")}</p>
 			<div className="grid gap-3 sm:grid-cols-2">
 				<Field label={`${t("booking.editor.minNotice")} (${minutesLabel})`} htmlFor="booking-rule-notice">
-					<Select id="booking-rule-notice" value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })}>
+					<Select id="booking-rule-notice" containerClassName="w-full" value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })}>
 						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.minNoticeMinutes).map((minutes) => <option key={minutes} value={minutes}>{minutes}</option>)}
 					</Select>
 				</Field>
 				<Field label={`${t("booking.editor.maxDaysAhead")} (${daysLabel})`} htmlFor="booking-rule-ahead">
-					<Select id="booking-rule-ahead" value={form.maxDaysAhead} onChange={(event) => onChange({ ...form, maxDaysAhead: Number(event.target.value) })}>
+					<Select id="booking-rule-ahead" containerClassName="w-full" value={form.maxDaysAhead} onChange={(event) => onChange({ ...form, maxDaysAhead: Number(event.target.value) })}>
 						{withCurrentValue(DAY_OPTIONS, form.maxDaysAhead).map((days) => <option key={days} value={days}>{days}</option>)}
 					</Select>
 				</Field>
@@ -120,8 +120,8 @@ export function BookingDateOverridesSection({ form, activeSection, onToggle, onC
 					</span>
 					<IconButton aria-label={t("booking.editor.removeOverride", { date: override.date })} onClick={() => onChange({ ...form, dateOverrides: form.dateOverrides.filter((item) => item.date !== override.date) })}><Trash2 className="h-4 w-4" aria-hidden="true" /></IconButton>
 				</div>)}</div>}
-			<div className="grid gap-3 sm:grid-cols-3">
-				<Field label={t("booking.editor.overrideDate")} htmlFor="booking-override-date" spacing="sm"><Input id="booking-override-date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setError(""); }} /></Field>
+			<div className="grid gap-3 sm:grid-cols-2">
+				<Field label={t("booking.editor.overrideDate")} htmlFor="booking-override-date" spacing="sm" className="sm:col-span-2"><Input id="booking-override-date" type="date" value={date} onChange={(event) => { setDate(event.target.value); setError(""); }} /></Field>
 				<Field label={t("booking.editor.overrideFrom")} htmlFor="booking-override-from" spacing="sm"><Input id="booking-override-from" type="time" step={900} value={from} onChange={(event) => setFrom(event.target.value)} /></Field>
 				<Field label={t("booking.editor.overrideTo")} htmlFor="booking-override-to" spacing="sm"><Input id="booking-override-to" type="time" step={900} value={to} onChange={(event) => setTo(event.target.value)} /></Field>
 			</div>

@@ -312,7 +312,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 					<IconButton aria-label={view === "month" ? t("calendar.nextMonth") : t("booking.year.nextYear")} onClick={goNext}><ChevronRight className="h-4 w-4" aria-hidden="true" /></IconButton>
 				</div>
 				<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-					<div className="w-32"><Field label={t("booking.year.view")} htmlFor="booking-year-view" spacing="sm"><Select id="booking-year-view" value={view} onChange={(event) => setView(event.target.value === "month" ? "month" : "year")}><option value="year">{t("booking.year.viewYear")}</option><option value="month">{t("booking.year.viewMonth")}</option></Select></Field></div>
+					<div className="w-32"><Field label={t("booking.year.view")} htmlFor="booking-year-view" spacing="sm"><Select id="booking-year-view" containerClassName="w-full" value={view} onChange={(event) => setView(event.target.value === "month" ? "month" : "year")}><option value="year">{t("booking.year.viewYear")}</option><option value="month">{t("booking.year.viewMonth")}</option></Select></Field></div>
 					<div className="flex flex-wrap gap-x-4 gap-y-1">{LEGEND.map((item) => <span key={item.status} className="inline-flex items-center gap-1.5 text-xs text-fg-muted"><span className={clsx("h-2.5 w-2.5 rounded-full", DOT_CLASSES[item.status])} aria-hidden="true" />{t(item.key)}</span>)}</div>
 				</div>
 			</div>

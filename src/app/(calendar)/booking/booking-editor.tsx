@@ -114,7 +114,7 @@ export function BookingEditor({ form, open, editingId, username, hosts, canManag
 					</Button>
 					{isOpen("duration") ? <div className="mt-4">
 						<Field label={t("booking.editor.meetingLength")} htmlFor="booking-duration" spacing="sm">
-							<Select id="booking-duration" value={BOOKING_DURATION_OPTIONS.includes(form.durationMinutes) ? form.durationMinutes : "custom"} onChange={(event) => onChange({ ...form, durationMinutes: event.target.value === "custom" ? 90 : Number(event.target.value) })}>
+							<Select id="booking-duration" containerClassName="w-full" value={BOOKING_DURATION_OPTIONS.includes(form.durationMinutes) ? form.durationMinutes : "custom"} onChange={(event) => onChange({ ...form, durationMinutes: event.target.value === "custom" ? 90 : Number(event.target.value) })}>
 								{BOOKING_DURATION_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{minutes === 60 ? t("booking.editor.hour1") : `${minutes} ${t("booking.editor.minutes")}`}</option>)}
 								<option value="custom">{t("booking.editor.custom")}</option>
 							</Select>

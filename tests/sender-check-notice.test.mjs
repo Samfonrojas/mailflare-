@@ -51,8 +51,8 @@ const message = { id: "test", direction: "inbound", fromAddr: '"security@bank.te
 test("sender notice is one compact disclosure without duplicated warning reasons", () => {
 	const html = render(message);
 	assert.match(html, /<button[^>]*aria-expanded="false"/);
-	assert.match(html, /Sender checks need attention/);
-	assert.doesNotMatch(html, /<ul|<li|sender name contains|Replies to this message|Review sender details|Be cautious/);
+	assert.match(html, /Las comprobaciones del remitente requieren atención/);
+	assert.doesNotMatch(html, /<ul|<li|contiene el nombre del remitente|Responde a este mensaje|Revisar datos del remitente|Ten cuidado/);
 });
 
 test("sender notice stays available when details are open", () => {

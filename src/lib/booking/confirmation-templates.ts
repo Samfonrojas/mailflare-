@@ -9,7 +9,7 @@ type Db = ReturnType<typeof getDb>;
 /** Thrown when a custom confirmation is saved before the migration that adds its table. */
 export class ConfirmationTemplatesUnavailableError extends Error {
 	constructor() {
-		super("Apply the pending database migration (Admin → Overview) before customizing the confirmation email.");
+		super("Aplica la migración pendiente de la base de datos (Administración → Resumen) antes de personalizar el correo de confirmación.");
 	}
 }
 

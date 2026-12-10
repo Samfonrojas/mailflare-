@@ -1,5 +1,6 @@
 import en from "./en.json";
-import { DEFAULT_LOCALE, locales } from "./locales";
+import es from "../../../public/locales/es.json";
+import { APP_LOCALE, DEFAULT_LOCALE, locales } from "./locales";
 import type { Locale, Messages, PluralKey, TranslationKey } from "./types";
 
 export { DEFAULT_LOCALE } from "./locales";
@@ -17,8 +18,9 @@ export function getDirection(locale: Locale): "ltr" | "rtl" {
 /** Reads a static asset by path. The browser uses `fetch`; server code passes the `ASSETS` binding. */
 export type AssetReader = (path: string) => Promise<Response>;
 
-/** Fetches the catalog for a locale; English is already bundled, others load on demand from `public/locales`. */
+/** Fetches the catalog for a locale; Spanish and English are bundled, others load on demand from `public/locales`. */
 export async function loadMessages(locale: Locale, read: AssetReader = (path) => fetch(path)): Promise<Partial<Messages>> {
+	if (locale === APP_LOCALE) return es;
 	if (locale === DEFAULT_LOCALE) return en;
 	const response = await read(`/locales/${locale}.json`);
 	if (!response.ok) throw new Error(`Catalog for ${locale} is unavailable (${response.status})`);
@@ -34,15 +36,15 @@ function interpolate(template: string, vars?: TranslationVars): string {
 }
 
 export function translate(messages: Partial<Messages>, key: TranslationKey, vars?: TranslationVars): string {
-	return interpolate(messages[key] ?? en[key] ?? key, vars);
+	return interpolate(messages[key] ?? es[key] ?? key, vars);
 }
 
 // Server-safe translator. A numeric `count` var selects a plural variant: with
 // `inbox.unread.one` / `inbox.unread.other` catalog entries, `t("inbox.unread", { count })`
 // uses the locale's CLDR category and falls back to the bare key when no variant exists.
-export function createTranslator(locale: Locale, messages: Partial<Messages> = en): Translator {
+export function createTranslator(locale: Locale, messages: Partial<Messages> = es): Translator {
 	const rules = new Intl.PluralRules(locale);
-	const known = (key: string) => key in messages || key in en;
+	const known = (key: string) => key in messages || key in es;
 	return (key, vars) => {
 		const count = vars?.count;
 		if (typeof count === "number") {
@@ -59,5 +61,5 @@ export function serializeLocaleCookie(locale: Locale, secure: boolean): string {
 	return `${LOCALE_COOKIE}=${resolveLocale(locale)}; Path=/; Max-Age=${LOCALE_COOKIE_MAX_AGE}; SameSite=Lax${secure ? "; Secure" : ""}`;
 }
 
-/** Default for pure helpers that take an optional translator, so callers without one (and tests) get English. */
-export const defaultTranslator: Translator = createTranslator(DEFAULT_LOCALE, en);
+/** Default for pure helpers that take an optional translator, so callers without one (and tests) get Spanish. */
+export const defaultTranslator: Translator = createTranslator(APP_LOCALE, es);

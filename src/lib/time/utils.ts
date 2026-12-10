@@ -73,10 +73,9 @@ export function getRequestTimeZone(request: Request, preferredTimeZone?: string 
 	return normalizeTimeZone(preferredTimeZone ?? new URL(request.url).searchParams.get("timeZone") ?? request.headers.get("X-Time-Zone"));
 }
 
-/** The interface language the language provider keeps on `<html lang>`; the browser default when unset or on the server. */
-export function getDisplayLocale(): string | undefined {
-	if (typeof document === "undefined") return undefined;
-	return document.documentElement.lang || undefined;
+/** This fork always displays dates in Spanish, on the server and in the browser. */
+export function getDisplayLocale(): string {
+	return "es";
 }
 
 export function formatUserDate(value: Date | string, options: Intl.DateTimeFormatOptions): string {

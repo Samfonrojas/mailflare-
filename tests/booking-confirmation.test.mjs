@@ -20,8 +20,8 @@ const startsAt = new Date("2026-11-17T13:00:00Z");
 const endsAt = new Date("2026-11-17T13:30:00Z");
 const content = { eventName: "Intro call", hostName: "Paul", guestName: "Ana", location: "", notes: "", startsAt, endsAt, timeZone: "Europe/Berlin" };
 
-test("formats the slot in the event's time zone, worded for the guest's locale", () => {
-	assert.match(formatBookingWhen(startsAt, endsAt, "Europe/Berlin"), /^Tuesday,? 17 November 2026, 14:00–14:30 \(Europe\/Berlin\)$/);
+test("formats the slot in the event's time zone, in Spanish by default", () => {
+	assert.match(formatBookingWhen(startsAt, endsAt, "Europe/Berlin"), /^martes, 17 de noviembre de 2026, 14:00–14:30 \(Europe\/Berlin\)$/);
 	assert.match(formatBookingWhen(startsAt, endsAt, "Europe/Berlin", "de"), /^Dienstag, 17\. November 2026, 14:00–14:30 \(Europe\/Berlin\)$/);
 });
 
@@ -29,21 +29,21 @@ test("falls back to UTC for an unknown time zone", () => {
 	assert.match(formatBookingWhen(startsAt, endsAt, "Not/AZone"), /13:00–13:30 \(UTC\)$/);
 });
 
-test("picks the booking page language, then the browser's, then English", () => {
-	assert.equal(pickGuestLocale("de", "en-US,en;q=0.9"), "de");
-	assert.equal(pickGuestLocale(null, "fr-FR,de;q=0.8"), "fr-FR");
-	assert.equal(pickGuestLocale("not a tag!", "*"), "en-GB");
-	assert.equal(pickGuestLocale(undefined, undefined), "en-GB");
+test("always picks Spanish for the guest confirmation", () => {
+	assert.equal(pickGuestLocale("de", "en-US,en;q=0.9"), "es");
+	assert.equal(pickGuestLocale(null, "fr-FR,de;q=0.8"), "es");
+	assert.equal(pickGuestLocale("not a tag!", "*"), "es");
+	assert.equal(pickGuestLocale(undefined, undefined), "es");
 });
 
-test("without a template the default English text is sent, dropping an empty location", () => {
+test("without a template the default Spanish text is sent, dropping an empty location", () => {
 	const mail = buildBookingConfirmation(content);
-	assert.equal(mail.subject, "Confirmed: Intro call with Paul");
-	assert.match(mail.text, /^Hi Ana,\n\nyour booking is confirmed: Intro call with Paul\.\n\nWhen: Tuesday,? 17 November 2026, 14:00–14:30 \(Europe\/Berlin\)\n\nThe attached calendar file/);
-	assert.doesNotMatch(mail.text, /Where:|Notes:|\{/);
+	assert.equal(mail.subject, "Confirmada: Intro call con Paul");
+	assert.match(mail.text, /^Hola Ana:\n\ntu reserva está confirmada: Intro call con Paul\.\n\nCuándo: martes, 17 de noviembre de 2026, 14:00–14:30 \(Europe\/Berlin\)\n\nEl archivo de calendario adjunto/);
+	assert.doesNotMatch(mail.text, /Dónde:|Notas:|\{/);
 	const full = buildBookingConfirmation({ ...content, location: "https://meet.example/abc", notes: "About pricing" });
-	assert.match(full.text, /\nWhere: https:\/\/meet\.example\/abc\n/);
-	assert.doesNotMatch(full.text, /About pricing|Notes:/);
+	assert.match(full.text, /\nDónde: https:\/\/meet\.example\/abc\n/);
+	assert.doesNotMatch(full.text, /About pricing|Notas:/);
 });
 
 test("the default template only uses placeholders the editor offers", () => {
@@ -63,12 +63,12 @@ test("the event's subject and body replace the default, each on its own", () => 
 	assert.equal(custom.text, "Hallo Ana Bcc: x@evil.test,\nwir sehen uns Dienstag, 17. November 2026, 14:00–14:30 (Europe/Berlin) (Telefon).\nPreise");
 	const subjectOnly = buildBookingConfirmation(guest, "de", { subject: "Ihr Termin", body: "" });
 	assert.equal(subjectOnly.subject, "Ihr Termin");
-	assert.match(subjectOnly.text, /^Hi Ana/);
+	assert.match(subjectOnly.text, /^Hola Ana/);
 	const bodyOnly = buildBookingConfirmation(guest, "de", { subject: "", body: "Danke!" });
-	assert.equal(bodyOnly.subject, "Confirmed: Beratung with Paul");
+	assert.equal(bodyOnly.subject, "Confirmada: Beratung con Paul");
 	assert.equal(bodyOnly.text, "Danke!");
 	assert.equal(buildBookingConfirmation(guest, "de", { subject: "{notes}", body: "" }).subject, "Preise");
-	assert.equal(buildBookingConfirmation({ ...guest, notes: "" }, "de", { subject: "{notes}", body: "" }).subject, "Confirmed: Beratung with Paul");
+	assert.equal(buildBookingConfirmation({ ...guest, notes: "" }, "de", { subject: "{notes}", body: "" }).subject, "Confirmada: Beratung con Paul");
 });
 
 test("confirmation fields in a booking event request are optional, trimmed and bounded", () => {

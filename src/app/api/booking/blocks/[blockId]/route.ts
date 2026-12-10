@@ -14,10 +14,10 @@ import type { BookingBlockRouteContext } from "../types";
 async function ownedBlock(request: Request, context: BookingBlockRouteContext) {
 	const env = getEnv();
 	const user = await getCurrentUser(env, request);
-	if (!user) return { error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+	if (!user) return { error: NextResponse.json({ error: "No autorizado" }, { status: 401 }) };
 	const denied = calendarAccessError(user);
 	if (denied) return { error: denied };
-	if (!hasValidSessionMutationOrigin(request)) return { error: NextResponse.json({ error: "Invalid origin" }, { status: 403 }) };
+	if (!hasValidSessionMutationOrigin(request)) return { error: NextResponse.json({ error: "Origen no válido" }, { status: 403 }) };
 	const { blockId } = await context.params;
 	return { env, user, blockId };
 }
@@ -26,7 +26,7 @@ export async function PATCH(request: Request, context: BookingBlockRouteContext)
 	const owned = await ownedBlock(request, context);
 	if (owned.error) return owned.error;
 	const input = parseBookingBlockInput(await request.json().catch(() => null));
-	if (!input) return NextResponse.json({ error: "Check the dates, times and repeat for this time off." }, { status: 400 });
+	if (!input) return NextResponse.json({ error: "Revisa las fechas, horas y repetición de este tiempo libre." }, { status: 400 });
 	try {
 		const [block] = await getDb(owned.env).update(bookingBlocks).set({
 			label: input.label,
@@ -40,9 +40,9 @@ export async function PATCH(request: Request, context: BookingBlockRouteContext)
 			weekdays: serializeBookingBlockWeekdays(input.weekdays, input.nth),
 			updatedAt: new Date(),
 		}).where(and(eq(bookingBlocks.id, owned.blockId), eq(bookingBlocks.userId, owned.user.id))).returning();
-		return block ? NextResponse.json({ block: toBookingBlock(block) }) : NextResponse.json({ error: "Time off not found" }, { status: 404 });
+		return block ? NextResponse.json({ block: toBookingBlock(block) }) : NextResponse.json({ error: "Tiempo libre no encontrado" }, { status: 404 });
 	} catch (error) {
-		if (isMissingTableError(error)) return NextResponse.json({ error: "Apply the pending database migration (Admin → Overview) before saving time off." }, { status: 409 });
+		if (isMissingTableError(error)) return NextResponse.json({ error: "Aplica la migración pendiente de la base de datos (Administración → Resumen) antes de guardar el tiempo libre." }, { status: 409 });
 		throw error;
 	}
 }
@@ -52,9 +52,9 @@ export async function DELETE(request: Request, context: BookingBlockRouteContext
 	if (owned.error) return owned.error;
 	try {
 		const [block] = await getDb(owned.env).delete(bookingBlocks).where(and(eq(bookingBlocks.id, owned.blockId), eq(bookingBlocks.userId, owned.user.id))).returning();
-		return block ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "Time off not found" }, { status: 404 });
+		return block ? NextResponse.json({ ok: true }) : NextResponse.json({ error: "Tiempo libre no encontrado" }, { status: 404 });
 	} catch (error) {
-		if (isMissingTableError(error)) return NextResponse.json({ error: "Apply the pending database migration (Admin → Overview) before removing time off." }, { status: 409 });
+		if (isMissingTableError(error)) return NextResponse.json({ error: "Aplica la migración pendiente de la base de datos (Administración → Resumen) antes de eliminar el tiempo libre." }, { status: 409 });
 		throw error;
 	}
 }

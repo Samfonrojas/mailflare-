@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { DEFAULT_LOCALE, createTranslator, getDirection, loadMessages, resolveLocale, serializeLocaleCookie } from "@/lib/i18n/utils";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { APP_LOCALE } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, createTranslator, getDirection, loadMessages, serializeLocaleCookie } from "@/lib/i18n/utils";
 import type { Locale, Messages } from "@/lib/i18n/types";
 import type { LanguageState } from "./language-provider-types";
 
@@ -21,8 +22,9 @@ export function LanguageProvider({ initialLocale, initialMessages, children }: {
 	const [active, setActive] = useState<Active>({ locale: initialLocale, messages: initialMessages });
 	const latestRequest = useRef(0);
 
-	const setLocale = useCallback((next: Locale) => {
-		const nextLocale = resolveLocale(next);
+	const setLocale = useCallback((_next: Locale) => {
+		// This fork is Spanish-only: ignore the requested language.
+		const nextLocale = APP_LOCALE;
 		const request = ++latestRequest.current;
 		void loadMessages(nextLocale).then((messages) => {
 			if (request !== latestRequest.current) return;
@@ -36,6 +38,11 @@ export function LanguageProvider({ initialLocale, initialMessages, children }: {
 			document.documentElement.dir = getDirection(nextLocale);
 			setActive({ locale: nextLocale, messages });
 		}).catch(() => undefined);
+	}, []);
+
+	useEffect(() => {
+		document.documentElement.lang = APP_LOCALE;
+		document.documentElement.dir = getDirection(APP_LOCALE);
 	}, []);
 
 	const value = useMemo<LanguageState>(

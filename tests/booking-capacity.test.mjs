@@ -163,7 +163,8 @@ test("every locale translates the slot-unavailable and capacity labels", () => {
 	const page = readFileSync(join(root, "src", "app", "book", "[userId]", "[eventId]", "page.tsx"), "utf8");
 	assert.ok(page.includes('t("public.slotUnavailable")'), "booking page translates the API error");
 	const route = readFileSync(join(root, "src", "app", "api", "public", "booking", "[eventId]", "route.ts"), "utf8");
-	assert.ok(route.includes("That time is no longer available."), "API still answers in English");
+	assert.ok(route.includes("Ese horario ya no está disponible."), "API answers in Spanish");
+	assert.ok(!route.includes("That time is no longer available."), "API no longer answers in English");
 });
 
 test("capacity_per_slot exists in all three dialect migrations", () => {

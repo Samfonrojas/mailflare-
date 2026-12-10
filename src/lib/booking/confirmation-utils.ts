@@ -24,32 +24,22 @@ export const CONFIRMATION_BODY_MAX = 5000;
  * {notes}: the booking page is public, so the booker's free text must not appear in mail sent from the host's address
  * unless the host chose to put it there in a custom template.
  */
-export const DEFAULT_CONFIRMATION_SUBJECT = "Confirmed: {eventName} with {hostName}";
+export const DEFAULT_CONFIRMATION_SUBJECT = "Confirmada: {eventName} con {hostName}";
 export const DEFAULT_CONFIRMATION_BODY = [
-	"Hi {guestName},",
+	"Hola {guestName}:",
 	"",
-	"your booking is confirmed: {eventName} with {hostName}.",
+	"tu reserva está confirmada: {eventName} con {hostName}.",
 	"",
-	"When: {when}",
-	"Where: {location}",
+	"Cuándo: {when}",
+	"Dónde: {location}",
 	"",
-	"The attached calendar file adds the meeting to your calendar. Reply to this email if you need to change or cancel it.",
+	"El archivo de calendario adjunto añade la reunión a tu calendario. Responde a este correo si necesitas cambiarla o cancelarla.",
 ].join("\n");
 
-const FALLBACK_LOCALE = "en-GB";
+const FALLBACK_LOCALE = "es";
 
-/** The locale for {when}: the language the guest picked on the booking page, else their browser's, else English. */
-export function pickGuestLocale(localeCookie: string | null | undefined, acceptLanguage: string | null | undefined): string {
-	const candidates = [localeCookie, ...(acceptLanguage ?? "").split(",").map((part) => part.split(";")[0])];
-	for (const candidate of candidates) {
-		const tag = candidate?.trim();
-		if (!tag || tag === "*") continue;
-		try {
-			if (Intl.DateTimeFormat.supportedLocalesOf([tag]).length) return tag;
-		} catch {
-			// Not a valid language tag; try the next one.
-		}
-	}
+/** The confirmation locale: this fork always words it in Spanish. */
+export function pickGuestLocale(_localeCookie: string | null | undefined, _acceptLanguage: string | null | undefined): string {
 	return FALLBACK_LOCALE;
 }
 

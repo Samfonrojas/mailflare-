@@ -28,7 +28,7 @@ const WEEKLY_HEADERS = [1, 2, 3, 4, 5, 6, 0] as const;
 
 /** One-letter weekday header (Jan 4 2026 is a Sunday), so seven columns fit a small month grid in every language. */
 function narrowWeekday(weekday: number): string {
-	return new Intl.DateTimeFormat(undefined, { weekday: "narrow", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + weekday)));
+	return new Intl.DateTimeFormat("es", { weekday: "narrow", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 0, 4 + weekday)));
 }
 
 function addDays(date: string, days: number): string {
@@ -289,7 +289,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 			</div>
 			<div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
 				{Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, "0")}`).map((month) => <section key={month} className="rounded-xl border border-line p-3">
-					<h3 className="mb-2 text-sm font-semibold text-fg"><Button type="button" variant="ghost" size="sm" title={t("booking.year.markNotWorking")} onClick={() => selectMonth(month)} className="px-1 text-sm font-semibold text-fg">{new Intl.DateTimeFormat(undefined, { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`))}</Button></h3>
+					<h3 className="mb-2 text-sm font-semibold text-fg"><Button type="button" variant="ghost" size="sm" title={t("booking.year.markNotWorking")} onClick={() => selectMonth(month)} className="px-1 text-sm font-semibold text-fg">{new Intl.DateTimeFormat("es", { month: "long", timeZone: "UTC" }).format(new Date(`${month}-01T12:00:00Z`))}</Button></h3>
 					<div className="grid grid-cols-7 gap-1 text-center text-xs text-fg-muted">{WEEKLY_HEADERS.map((weekday) => <Button key={weekday} type="button" variant="ghost" size="sm" aria-label={t("booking.year.selectWeekday", { day: t(`calendar.weekdayShort.${weekday}` as TranslationKey) })} onClick={() => selectWeekday(month, weekday)} className="h-5 w-full min-w-0 p-0 text-xs text-fg-muted">{narrowWeekday(weekday)}</Button>)}</div>
 					<div className="mt-1 grid grid-cols-7 gap-1">{monthDays(month).map((date, dayIndex) => date ? <Button key={date} type="button" variant="ghost" size="sm" disabled={date < today} aria-pressed={selected.includes(date)} aria-label={`${date}, ${t(STATUS_LABELS[statusFor(date)])}`} onClick={(event) => select(date, event.shiftKey, event.ctrlKey || event.metaKey)} className={`h-8 w-full min-w-0 rounded-md p-0 text-xs font-medium ${STATUS_CLASSES[statusFor(date)]} ${selected.includes(date) ? "ring-2 ring-focus" : ""} ${date === today ? "underline underline-offset-2" : ""}`}>{Number(date.slice(-2))}</Button> : <span key={`blank-${dayIndex}`} />)}</div>
 				</section>)}

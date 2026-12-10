@@ -28,12 +28,12 @@ const { sharedFileNotice } = await bundle("src/lib/email/shared-file-notice.ts",
 const { createTranslator } = await bundle("src/lib/i18n/utils.ts", "i18n.mjs");
 const files = [{ filename: "Q3 <report>.pdf", size: 31_400_000, url: "https://mail.example.com/api/shared-files/share_1?a=1&b=2" }];
 
-test("the shared-files notice defaults to English and states the real link lifetime", () => {
+test("the shared-files notice defaults to Spanish and states the real link lifetime", () => {
 	const notice = sharedFileNotice(files, 30);
-	assert.equal(notice.intro, "Files shared through Mailflare (download links expire after 30 days):");
+	assert.equal(notice.intro, "Archivos compartidos a través de Mailflare (los enlaces de descarga caducan después de 30 días):");
 	assert.equal(notice.text, "Q3 <report>.pdf (31.4 MB): https://mail.example.com/api/shared-files/share_1?a=1&b=2");
-	assert.match(notice.html, /<li>Q3 &lt;report&gt;\.pdf \(31\.4 MB\): <a href="https:\/\/mail\.example\.com\/api\/shared-files\/share_1\?a=1&amp;b=2">Download file<\/a><\/li>/);
-	assert.match(sharedFileNotice(files, 7).intro, /expire after 7 days/);
+	assert.match(notice.html, /<li>Q3 &lt;report&gt;\.pdf \(31\.4 MB\): <a href="https:\/\/mail\.example\.com\/api\/shared-files\/share_1\?a=1&amp;b=2">Descargar archivo<\/a><\/li>/);
+	assert.match(sharedFileNotice(files, 7).intro, /caducan después de 7 días/);
 });
 
 test("the shared-files notice follows the sender's language", () => {

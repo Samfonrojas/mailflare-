@@ -121,7 +121,7 @@ test("missing, invalid and unsupported locale values fall back to English", () =
 
 test("translation uses the requested catalog and falls back per key", async () => {
 	assert.equal(i18n.translate(await i18n.loadMessages("pt-BR"), "navigation.inbox"), "Entrada");
-	assert.equal(i18n.translate({}, "navigation.inbox"), "Inbox");
+	assert.equal(i18n.translate({}, "navigation.inbox"), "Recibidos");
 });
 
 test("existing locale-specific plural translations remain available", async () => {
@@ -149,14 +149,11 @@ test("provider server rendering uses initial locale and labels the native langua
 	assert.equal(i18n.locales["pt-BR"].label, "Português (Brasil)");
 });
 
-test("root layout passes the same cookie locale to HTML and provider on first render", async () => {
-	const pt = await i18n.renderLayout("pt-BR");
-	assert.match(pt, /<html lang="pt-BR"/);
-	assert.match(pt, /<span>Entrada<\/span>/);
-	for (const value of [undefined, "bad"]) {
-		const english = await i18n.renderLayout(value);
-		assert.match(english, /<html lang="en"/);
-		assert.match(english, />Inbox<\/span>/);
+test("root layout always renders Spanish, whatever the cookie says", async () => {
+	for (const value of ["pt-BR", undefined, "bad"]) {
+		const layout = await i18n.renderLayout(value);
+		assert.match(layout, /<html lang="es"/);
+		assert.match(layout, />Recibidos<\/span>/);
 	}
 });
 
@@ -177,9 +174,9 @@ test("a locale registered once reaches resolution, translation, cookie, selector
 	assert.equal(extended.locales.he.label, "Testlandic");
 	assert.match(selector, />Entrada<\/span>/);
 	const layout = await extended.renderLayout("he");
-	assert.match(layout, /<html lang="he"/);
-	assert.match(layout, />Entrada<\/span>/);
-	assert.match(layout, /<html lang="he" dir="rtl"/);
+	assert.match(layout, /<html lang="es"/);
+	assert.match(layout, />Recibidos<\/span>/);
+	assert.match(layout, /<html lang="es" dir="ltr"/);
 	const t = extended.createTranslator("he", await extended.loadMessages("he"));
 	assert.equal(t("navigation.inbox", { count: 1 }), "1 entrada");
 	assert.equal(t("navigation.inbox", { count: 3 }), "3 entradas");
@@ -191,7 +188,7 @@ test("a locale registered once reaches resolution, translation, cookie, selector
 
 test("translations interpolate {vars}, keep unknown placeholders and default to ltr", async () => {
 	assert.equal(i18n.translate({ "navigation.inbox": "Hi {name}, {other}" }, "navigation.inbox", { name: "Ana", count: 2 }), "Hi Ana, {other}");
-	assert.equal(i18n.translate({}, "navigation.inbox", { name: "x" }), "Inbox");
+	assert.equal(i18n.translate({}, "navigation.inbox", { name: "x" }), "Recibidos");
 	assert.equal(i18n.createTranslator("pt-BR", await i18n.loadMessages("pt-BR"))("navigation.inbox", { count: 2 }), "Entrada");
 	assert.equal(i18n.getDirection("en"), "ltr");
 });

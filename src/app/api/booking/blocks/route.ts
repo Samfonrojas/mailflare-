@@ -15,7 +15,7 @@ import { newId } from "@/lib/ids";
 export async function GET(request: Request) {
 	const env = getEnv();
 	const user = await getCurrentUser(env, request);
-	if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 	const denied = calendarAccessError(user);
 	if (denied) return denied;
 	const db = getDb(env);
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
 	let hostIds = [user.id];
 	if (eventId) {
 		const [event] = await db.select({ id: bookingEvents.id, userId: bookingEvents.userId, hostIds: bookingEvents.hostIds }).from(bookingEvents).where(and(eq(bookingEvents.id, eventId), eq(bookingEvents.userId, user.id))).limit(1);
-		if (!event) return NextResponse.json({ error: "Booking event not found" }, { status: 404 });
+		if (!event) return NextResponse.json({ error: "Evento de reserva no encontrado" }, { status: 404 });
 		hostIds = parseBookingHostIds(event.hostIds, event.userId);
 	}
 	const blocks = await getBookingBlocksForHosts(db, hostIds);
@@ -33,12 +33,12 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
 	const env = getEnv();
 	const user = await getCurrentUser(env, request);
-	if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 	const denied = calendarAccessError(user);
 	if (denied) return denied;
-	if (!hasValidSessionMutationOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+	if (!hasValidSessionMutationOrigin(request)) return NextResponse.json({ error: "Origen no válido" }, { status: 403 });
 	const input = parseBookingBlockInput(await request.json().catch(() => null));
-	if (!input) return NextResponse.json({ error: "Check the dates, times and repeat for this time off." }, { status: 400 });
+	if (!input) return NextResponse.json({ error: "Revisa las fechas, horas y repetición de este tiempo libre." }, { status: 400 });
 	try {
 		const [block] = await getDb(env).insert(bookingBlocks).values({
 			id: newId("blk"),
@@ -55,7 +55,7 @@ export async function POST(request: Request) {
 		}).returning();
 		return NextResponse.json({ block: toBookingBlock(block) });
 	} catch (error) {
-		if (isMissingTableError(error)) return NextResponse.json({ error: "Apply the pending database migration (Admin → Overview) before saving time off." }, { status: 409 });
+		if (isMissingTableError(error)) return NextResponse.json({ error: "Aplica la migración pendiente de la base de datos (Administración → Resumen) antes de guardar el tiempo libre." }, { status: 409 });
 		throw error;
 	}
 }

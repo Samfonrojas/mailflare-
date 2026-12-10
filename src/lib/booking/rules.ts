@@ -12,7 +12,7 @@ type Db = ReturnType<typeof getDb>;
 /** Thrown when rules or date overrides are saved before the migration that adds their tables. */
 export class BookingAvailabilityUnavailableError extends Error {
 	constructor() {
-		super("Apply the pending database migration (Admin → Overview) before changing booking availability.");
+		super("Aplica la migración pendiente de la base de datos (Administración → Resumen) antes de cambiar la disponibilidad de reservas.");
 	}
 }
 

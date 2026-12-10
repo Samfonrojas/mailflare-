@@ -7,7 +7,7 @@ import { bookingUsernameFromEmail } from "./utils";
 export async function ensureBookingUsername(env: CloudflareEnv, userId: string, email: string): Promise<string> {
 	const db = getDb(env);
 	const [current] = await db.select({ bookingUsername: users.bookingUsername }).from(users).where(eq(users.id, userId)).limit(1);
-	if (!current) throw new Error("User not found");
+	if (!current) throw new Error("Usuario no encontrado");
 	if (current.bookingUsername) return current.bookingUsername;
 	const base = bookingUsernameFromEmail(email);
 	for (let number = 1; number < 100_000; number++) {
@@ -24,5 +24,5 @@ export async function ensureBookingUsername(env: CloudflareEnv, userId: string, 
 			throw error;
 		}
 	}
-	throw new Error("Could not assign a booking username");
+	throw new Error("No se pudo asignar un nombre de usuario de reservas");
 }

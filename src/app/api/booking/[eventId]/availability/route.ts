@@ -14,12 +14,12 @@ import type { BookingEventRouteContext } from "../types";
 export async function GET(request: Request, { params }: BookingEventRouteContext) {
 	const env = getEnv();
 	const user = await getCurrentUser(env, request);
-	if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 	const denied = calendarAccessError(user);
 	if (denied) return denied;
 	const { eventId } = await params;
 	const [event] = await getDb(env).select().from(bookingEvents).where(and(eq(bookingEvents.id, eventId), eq(bookingEvents.userId, user.id))).limit(1);
-	if (!event) return NextResponse.json({ error: "Booking event not found" }, { status: 404 });
+	if (!event) return NextResponse.json({ error: "Evento de reserva no encontrado" }, { status: 404 });
 	const record = {
 		...event,
 		hostIds: parseBookingHostIds(event.hostIds, event.userId),

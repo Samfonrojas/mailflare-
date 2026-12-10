@@ -20,7 +20,7 @@ import { parseBookingDateOverridesInput, parseBookingRulesInput } from "@/lib/bo
 export async function GET(request: Request) {
 	const env = getEnv();
 	const user = await getCurrentUser(env, request);
-	if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 	const denied = calendarAccessError(user);
 	if (denied) return denied;
 	const username = await ensureBookingUsername(env, user.id, user.email);
@@ -34,26 +34,26 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
 	const env = getEnv();
 	const user = await getCurrentUser(env, request);
-	if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+	if (!user) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
 	const denied = calendarAccessError(user);
 	if (denied) return denied;
-	if (!hasValidSessionMutationOrigin(request)) return NextResponse.json({ error: "Invalid origin" }, { status: 403 });
+	if (!hasValidSessionMutationOrigin(request)) return NextResponse.json({ error: "Origen no válido" }, { status: 403 });
 	const body = await request.json().catch(() => null);
 	const input = parseBookingEventInput(body);
 	const confirmation = parseConfirmationTemplateInput(body);
 	const rules = parseBookingRulesInput(body);
 	const dateOverrides = parseBookingDateOverridesInput((body as Record<string, unknown> | null)?.dateOverrides);
-	if (!input) return NextResponse.json({ error: "Enter valid booking details and availability." }, { status: 400 });
+	if (!input) return NextResponse.json({ error: "Introduce detalles de reserva y disponibilidad válidos." }, { status: 400 });
 	const weekdayRanges = parseBookingWeekdayRangesInput((body as Record<string, unknown> | null)?.weekdayRanges, input.durationMinutes);
-	if (weekdayRanges === null) return NextResponse.json({ error: "Check the per-day booking hours." }, { status: 400 });
-	if (confirmation === null) return NextResponse.json({ error: "Check the confirmation email's subject and message." }, { status: 400 });
-	if (rules === null || dateOverrides === null) return NextResponse.json({ error: "Check the booking rules and date overrides." }, { status: 400 });
+	if (weekdayRanges === null) return NextResponse.json({ error: "Revisa los horarios de reserva por día." }, { status: 400 });
+	if (confirmation === null) return NextResponse.json({ error: "Revisa el asunto y el mensaje del correo de confirmación." }, { status: 400 });
+	if (rules === null || dateOverrides === null) return NextResponse.json({ error: "Revisa las reglas de reserva y los cambios por fecha." }, { status: 400 });
 	const db = getDb(env);
 	const canManageHosts = user.role === "admin" && (await getLicenseEntitlements(env)).canShareMailboxes;
 	const hostIds = await validBookingHostIds(db, user.id, input.hostIds, canManageHosts);
-	if (!hostIds) return NextResponse.json({ error: "Choose users from the host list." }, { status: 400 });
+	if (!hostIds) return NextResponse.json({ error: "Elige usuarios de la lista de anfitriones." }, { status: 400 });
 	const [taken] = await db.select({ id: bookingEvents.id }).from(bookingEvents).where(and(eq(bookingEvents.userId, user.id), eq(bookingEvents.slug, input.slug))).limit(1);
-	if (taken) return NextResponse.json({ error: "This event link is already in use." }, { status: 409 });
+	if (taken) return NextResponse.json({ error: "Este enlace de evento ya está en uso." }, { status: 409 });
 	try {
 		const [event] = await db.insert(bookingEvents).values({ ...input, id: newId("book"), userId: user.id, hostIds: JSON.stringify(hostIds), weekdays: JSON.stringify(input.weekdays), timeRanges: serializeBookingWeeklyRanges(input.timeRanges, weekdayRanges) }).returning();
 		try {
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
 		const [saved] = await withBookingSettings(db, await withConfirmationTemplates(db, [event]));
 		return NextResponse.json({ event: saved });
 	} catch (error) {
-		if (isUniqueConstraintError(error)) return NextResponse.json({ error: "This event link is already in use." }, { status: 409 });
+		if (isUniqueConstraintError(error)) return NextResponse.json({ error: "Este enlace de evento ya está en uso." }, { status: 409 });
 		throw error;
 	}
 }

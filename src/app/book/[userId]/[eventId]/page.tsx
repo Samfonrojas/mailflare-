@@ -114,9 +114,9 @@ export default function PublicBookingEventPage() {
 			await submitPublicBooking(endpoint, selectedSlot.startsAt, name, email, notes);
 			setDone(true);
 		} catch (cause) {
-			// The API keeps its stable English error strings; show the visitor a translated message.
+			// The API answers in Spanish; translate the slot-taken message and pass any other error through.
 			const message = cause instanceof Error ? cause.message : "";
-			setError(message === "That time is no longer available." ? t("public.slotUnavailable") : message || t("public.bookFailed"));
+			setError(message === "Ese horario ya no está disponible." ? t("public.slotUnavailable") : message || t("public.bookFailed"));
 			// A taken or newly blocked slot must disappear from the picker without a reload.
 			void refreshSlots();
 		} finally { setSubmitting(false); }

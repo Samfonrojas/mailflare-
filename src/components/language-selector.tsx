@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { locales, supportedLocales } from "@/lib/i18n/locales";
+import { appLocales, locales } from "@/lib/i18n/locales";
 import { resolveLocale } from "@/lib/i18n/utils";
 import { useLanguage } from "./language-provider";
 import { Select } from "@/components/ui/select";
@@ -9,7 +9,7 @@ import { Select } from "@/components/ui/select";
 export function LanguageSelector({ variant = "field" }: { variant?: "field" | "text" }) {
 	const id = useId();
 	const { locale, setLocale, t } = useLanguage();
-	const options = supportedLocales.map((value) => (
+	const options = appLocales.map((value) => (
 		<option key={value} value={value} lang={value}>{locales[value].label}</option>
 	));
 

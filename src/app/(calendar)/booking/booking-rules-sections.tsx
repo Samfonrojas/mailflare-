@@ -53,12 +53,12 @@ export function BookingRulesSection({ form, activeSection, onToggle, onChange }:
 			<div className="grid gap-3 sm:grid-cols-2">
 				<Field label={`${t("booking.editor.bufferBefore")} (${minutesLabel})`} htmlFor="booking-rule-buffer-before">
 					<Select id="booking-rule-buffer-before" containerClassName="w-full" value={form.bufferBeforeMinutes} onChange={(event) => onChange({ ...form, bufferBeforeMinutes: Number(event.target.value) })}>
-						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.bufferBeforeMinutes).map((minutes) => <option key={minutes} value={minutes}>{minutes}</option>)}
+						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.bufferBeforeMinutes).map((minutes) => <option key={minutes} value={minutes}>{`${minutes} ${minutesLabel}`}</option>)}
 					</Select>
 				</Field>
 				<Field label={`${t("booking.editor.bufferAfter")} (${minutesLabel})`} htmlFor="booking-rule-buffer-after">
 					<Select id="booking-rule-buffer-after" containerClassName="w-full" value={form.bufferAfterMinutes} onChange={(event) => onChange({ ...form, bufferAfterMinutes: Number(event.target.value) })}>
-						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.bufferAfterMinutes).map((minutes) => <option key={minutes} value={minutes}>{minutes}</option>)}
+						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.bufferAfterMinutes).map((minutes) => <option key={minutes} value={minutes}>{`${minutes} ${minutesLabel}`}</option>)}
 					</Select>
 				</Field>
 			</div>
@@ -66,12 +66,12 @@ export function BookingRulesSection({ form, activeSection, onToggle, onChange }:
 			<div className="grid gap-3 sm:grid-cols-2">
 				<Field label={`${t("booking.editor.minNotice")} (${minutesLabel})`} htmlFor="booking-rule-notice">
 					<Select id="booking-rule-notice" containerClassName="w-full" value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })}>
-						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.minNoticeMinutes).map((minutes) => <option key={minutes} value={minutes}>{minutes}</option>)}
+						{withCurrentValue(BOOKING_MINUTE_OPTIONS, form.minNoticeMinutes).map((minutes) => <option key={minutes} value={minutes}>{`${minutes} ${minutesLabel}`}</option>)}
 					</Select>
 				</Field>
 				<Field label={`${t("booking.editor.maxDaysAhead")} (${daysLabel})`} htmlFor="booking-rule-ahead">
 					<Select id="booking-rule-ahead" containerClassName="w-full" value={form.maxDaysAhead} onChange={(event) => onChange({ ...form, maxDaysAhead: Number(event.target.value) })}>
-						{withCurrentValue(DAY_OPTIONS, form.maxDaysAhead).map((days) => <option key={days} value={days}>{days}</option>)}
+						{withCurrentValue(DAY_OPTIONS, form.maxDaysAhead).map((days) => <option key={days} value={days}>{`${days} ${daysLabel}`}</option>)}
 					</Select>
 				</Field>
 			</div>

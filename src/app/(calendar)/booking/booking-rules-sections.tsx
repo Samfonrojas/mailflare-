@@ -6,6 +6,7 @@ import { CalendarDays, ChevronDown, Clock3, Trash2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { Alert, Button, Field, IconButton, Input, Select } from "@/design-system";
 import { isValidBookingDate } from "@/lib/booking/blocks-utils";
+import { BOOKING_MINUTE_OPTIONS } from "@/lib/booking/minutes";
 import type { BookingEditorSection, BookingForm } from "./types";
 
 type SectionProps = {
@@ -42,12 +43,12 @@ export function BookingRulesSection({ form, activeSection, onToggle, onChange }:
 				</Select>
 			</Field>
 			<div className="grid grid-cols-2 gap-3">
-				<Field label={t("booking.editor.bufferBefore")} htmlFor="booking-rule-buffer-before" hint={t("booking.editor.minutes")}><Input id="booking-rule-buffer-before" type="number" min={0} max={240} step={5} value={form.bufferBeforeMinutes} onChange={(event) => onChange({ ...form, bufferBeforeMinutes: Number(event.target.value) })} /></Field>
-				<Field label={t("booking.editor.bufferAfter")} htmlFor="booking-rule-buffer-after" hint={t("booking.editor.minutes")}><Input id="booking-rule-buffer-after" type="number" min={0} max={240} step={5} value={form.bufferAfterMinutes} onChange={(event) => onChange({ ...form, bufferAfterMinutes: Number(event.target.value) })} /></Field>
+				<Field label={t("booking.editor.bufferBefore")} htmlFor="booking-rule-buffer-before" hint={t("booking.editor.minutes")}><Select id="booking-rule-buffer-before" className="h-10 w-full" value={form.bufferBeforeMinutes} onChange={(event) => onChange({ ...form, bufferBeforeMinutes: Number(event.target.value) })}>{BOOKING_MINUTE_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{`${minutes} ${t("booking.editor.minutes")}`}</option>)}{!BOOKING_MINUTE_OPTIONS.includes(form.bufferBeforeMinutes) && <option value={form.bufferBeforeMinutes}>{`${form.bufferBeforeMinutes} ${t("booking.editor.minutes")}`}</option>}</Select></Field>
+				<Field label={t("booking.editor.bufferAfter")} htmlFor="booking-rule-buffer-after" hint={t("booking.editor.minutes")}><Select id="booking-rule-buffer-after" className="h-10 w-full" value={form.bufferAfterMinutes} onChange={(event) => onChange({ ...form, bufferAfterMinutes: Number(event.target.value) })}>{BOOKING_MINUTE_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{`${minutes} ${t("booking.editor.minutes")}`}</option>)}{!BOOKING_MINUTE_OPTIONS.includes(form.bufferAfterMinutes) && <option value={form.bufferAfterMinutes}>{`${form.bufferAfterMinutes} ${t("booking.editor.minutes")}`}</option>}</Select></Field>
 			</div>
 			<p className="-mt-2 text-xs text-fg-muted">{t("booking.editor.bufferHint")}</p>
 			<div className="grid grid-cols-2 gap-3">
-				<Field label={t("booking.editor.minNotice")} htmlFor="booking-rule-notice" hint={t("booking.editor.minutes")}><Input id="booking-rule-notice" type="number" min={0} max={10080} step={15} value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })} /></Field>
+				<Field label={t("booking.editor.minNotice")} htmlFor="booking-rule-notice" hint={t("booking.editor.minutes")}><Select id="booking-rule-notice" className="h-10 w-full" value={form.minNoticeMinutes} onChange={(event) => onChange({ ...form, minNoticeMinutes: Number(event.target.value) })}>{BOOKING_MINUTE_OPTIONS.map((minutes) => <option key={minutes} value={minutes}>{`${minutes} ${t("booking.editor.minutes")}`}</option>)}{!BOOKING_MINUTE_OPTIONS.includes(form.minNoticeMinutes) && <option value={form.minNoticeMinutes}>{`${form.minNoticeMinutes} ${t("booking.editor.minutes")}`}</option>}</Select></Field>
 				<Field label={t("booking.editor.maxDaysAhead")} htmlFor="booking-rule-ahead" hint={t("booking.editor.days")}><Input id="booking-rule-ahead" type="number" min={1} max={365} value={form.maxDaysAhead} onChange={(event) => onChange({ ...form, maxDaysAhead: Number(event.target.value) })} /></Field>
 			</div>
 			<Field label={t("booking.editor.maxPerDay")} htmlFor="booking-rule-per-day" hint={t("booking.editor.maxPerDayHint")}><Input id="booking-rule-per-day" type="number" min={1} max={100} value={form.maxPerDay ?? ""} placeholder={t("booking.editor.unlimited")} onChange={(event) => onChange({ ...form, maxPerDay: event.target.value === "" ? null : Number(event.target.value) })} /></Field>

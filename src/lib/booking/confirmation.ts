@@ -74,7 +74,7 @@ export async function sendBookingConfirmation(
 		});
 		return true;
 	} catch (error) {
-		console.error("Booking confirmation failed", { eventId: input.event.id, error });
+		console.error("Falló la confirmación de la reserva", { eventId: input.event.id, error });
 		return false;
 	}
 }

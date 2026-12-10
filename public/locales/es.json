@@ -518,7 +518,7 @@
 	"settings.account.loadFailed": "No se pudo cargar la cuenta",
 	"settings.account.detailsTitle": "Detalles de la cuenta",
 	"settings.account.generalTitle": "General",
-	"settings.account.generalDescription": "Idioma y zona horaria de tu cuenta.",
+	"settings.account.generalDescription": "Zona horaria de tu cuenta.",
 	"settings.account.detailsDescription": "Gestiona tu identidad, las opciones de recuperación y tus preferencias de correo.",
 	"settings.account.signatureTitle": "Firma de correo",
 	"settings.account.signatureDescription": "Configura la firma de la bandeja seleccionada arriba.",

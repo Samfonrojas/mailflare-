@@ -6,7 +6,6 @@ import { Inbox, Mail, Search, ShieldCheck } from "@/components/icons";
 import { getServerTranslator } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/cookies";
 import { getEnv } from "@/lib/cloudflare";
-import { LanguageSelector } from "@/components/language-selector";
 import { getHomeBranding } from "./home-server-utils";
 import { HomeAuthProvider } from "./home-auth";
 import { HomeHeaderActions } from "./home-header-actions";
@@ -70,9 +69,6 @@ export default async function HomePage() {
 				</nav> */}
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:block">
-            <LanguageSelector variant="text" />
-          </div>
           <HomeHeaderActions />
         </div>
       </header>
@@ -109,7 +105,7 @@ export default async function HomePage() {
                   return (
                     <div
                       key={item.labelKey}
-                      className={`flex 8 items-center justify-between rounded-r-full px-3 text-sm font-medium ${
+                      className={`flex h-9 items-center justify-between rounded-r-full px-3 text-sm font-medium ${
                         item.active
                           ? "bg-blue-100 text-blue-950"
                           : "text-neutral-600"

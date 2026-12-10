@@ -17,7 +17,7 @@ export function parseBookingRulesInput(value: unknown): BookingRules | null | un
 	if (!RULE_KEYS.some((key) => input[key] !== undefined)) return undefined;
 	const bufferBeforeMinutes = integerIn(input.bufferBeforeMinutes, 0, 240, 0);
 	const bufferAfterMinutes = integerIn(input.bufferAfterMinutes, 0, 240, 0);
-	const minNoticeMinutes = integerIn(input.minNoticeMinutes, 0, 10080, 60);
+	const minNoticeMinutes = integerIn(input.minNoticeMinutes, 0, 10080, 0);
 	const maxDaysAhead = integerIn(input.maxDaysAhead, 1, 365, 14);
 	if (bufferBeforeMinutes === null || bufferAfterMinutes === null || minNoticeMinutes === null || maxDaysAhead === null) return null;
 	let maxPerDay: number | null = null;

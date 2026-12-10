@@ -9,12 +9,13 @@ import toast from "react-hot-toast";
 import { AppToaster } from "@/components/app-toaster";
 import { AlignLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, MapPin, Palette, Bell, Plus, Trash2, UsersRound, X } from "@/components/icons";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import { Button, Checkbox, Input, Radio, Select, Textarea } from "@/design-system";
+import { Button, Checkbox, Field, Input, Radio, Select, Textarea } from "@/design-system";
 import { RouteLoadingBarPortal } from "@/components/route-loading-bar-portal";
 import { authFetch } from "@/lib/auth/client";
 import { formatUserDate, getUserTimeZone, parseUserDateTimeLocal } from "@/lib/time/utils";
 import { normalizeCalendarColor } from "@/lib/calendar/colors";
 import { REMINDER_MINUTE_OPTIONS } from "@/lib/calendar/reminder-utils";
+import { BOOKING_MINUTE_OPTIONS } from "@/lib/booking/minutes";
 import { DEFAULT_REPEAT_DAYS, parseCalendarRepeatDays } from "@/lib/calendar/recurrence";
 import { sameZonedDay } from "@/lib/calendar/repeat-fields";
 import { DEFAULT_FOLDER_COLOR, FOLDER_COLOR_OPTIONS } from "@/lib/folders/colors";
@@ -786,8 +787,8 @@ export default function CalendarPage() {
                     ))}
                   </div>}
                   <div className="w-fit min-w-64 max-w-full pt-2">
-                    <Select value={repeatSelectValue} valuePrefix={repeatSelectValue === "none" ? undefined : `${t("calendar.repeat")} `} onChange={(event) => chooseRepeat(event.target.value)} aria-label={t("calendar.repeat")} containerClassName="contents"
-                      className={eventBoxClass}>
+                    <Field label={t("calendar.repeat")} htmlFor="calendar-repeat" spacing="sm">
+                    <Select id="calendar-repeat" value={repeatSelectValue} onChange={(event) => chooseRepeat(event.target.value)} className={eventBoxClass}>
                       <option value="none">{t("calendar.repeat.none")}</option>
                       <option value="daily">{t("calendar.repeat.daily")}</option>
                       <option value="weekly">{t("calendar.repeat.weekly")}</option>
@@ -797,6 +798,7 @@ export default function CalendarPage() {
                       {editing?.repeat === "custom" && <option value="custom">{t("calendar.repeat.custom")}</option>}
                       <option value="__custom">{t("calendar.repeat.customEdit")}</option>
                     </Select>
+                    </Field>
                   {repeat === "weekdays" && (
                     <div role="group" aria-label={t("calendar.repeatOnWeekdays")} className="flex flex-wrap gap-1.5 pt-2">
                       {WEEKDAY_OPTIONS.map((day) => (
@@ -817,7 +819,10 @@ export default function CalendarPage() {
                   <Select value={reminderMinutes ?? ""} containerClassName="contents" onChange={(event) => setReminderMinutes(event.target.value === "" ? null : Number(event.target.value))} aria-label={t("calendar.reminder")}
                     className={`${eventFieldClass} border text-sm`}>
                     <option value="">{t("calendar.reminder.none")}</option>
-                    {REMINDER_MINUTE_OPTIONS.map((minutes) => (
+                    {BOOKING_MINUTE_OPTIONS.map((minutes) => (
+                      <option key={minutes} value={minutes}>{(REMINDER_MINUTE_OPTIONS as readonly number[]).includes(minutes) ? t(`calendar.reminder.m${minutes}` as TranslationKey) : `${minutes} ${t("booking.editor.minutes")}`}</option>
+                    ))}
+                    {REMINDER_MINUTE_OPTIONS.filter((minutes) => minutes > 60).map((minutes) => (
                       <option key={minutes} value={minutes}>{t(`calendar.reminder.m${minutes}` as TranslationKey)}</option>
                     ))}
                   </Select>

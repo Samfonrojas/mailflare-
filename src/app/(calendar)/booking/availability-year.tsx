@@ -231,7 +231,7 @@ export function AvailabilityYearDialog({ open, onOpenChange, eventId, form, curr
 	/**
 	 * Frees the selected dates from one-off time off. A block that also covers other dates is trimmed (deleted and
 	 * re-created for the dates left over) so clearing one day of a vacation keeps the rest; weekly blocks such as a
-	 * lunch break are left alone and managed from "Unavailable times".
+	 * lunch break are left alone and managed from «Horarios no disponibles».
 	 */
 	async function clearBlocks() {
 		if (!selected.length) return;

@@ -90,13 +90,13 @@ test("the calendar file is a plain event to add, not a meeting request", () => {
 
 test("the anonymous booker's name cannot carry links, addresses or a long message into host-signed mail", () => {
 	const mail = buildBookingConfirmation({ ...content, guestName: "Ana https://evil.example/pay pay@evil.example www.evil.example <b>x</b>" });
-	assert.match(mail.text, /^Hi Ana,/);
+	assert.match(mail.text, /^Hola Ana:/);
 	for (const part of [mail.subject, mail.text]) assert.doesNotMatch(part, /evil|@|<|https?:/i);
 	const long = buildBookingConfirmation({ ...content, guestName: "A".repeat(120) });
-	assert.ok(long.text.split("\n")[0].length <= "Hi ,".length + 60);
-	assert.match(buildBookingConfirmation({ ...content, guestName: "https://evil.example" }).text, /^Hi guest,/);
+	assert.ok(long.text.split("\n")[0].length <= "Hola :".length + 60);
+	assert.match(buildBookingConfirmation({ ...content, guestName: "https://evil.example" }).text, /^Hola invitado:/);
 });
 
 test("ordinary names are kept as typed", () => {
-	for (const name of ["Ana María O'Neil-Jr.", "Dr. Smith", "李 小龍", "J. R. R. Tolkien"]) assert.match(buildBookingConfirmation({ ...content, guestName: name }).text, new RegExp(`^Hi ${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")},`));
+	for (const name of ["Ana María O'Neil-Jr.", "Dr. Smith", "李 小龍", "J. R. R. Tolkien"]) assert.match(buildBookingConfirmation({ ...content, guestName: name }).text, new RegExp(`^Hola ${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:`));
 });

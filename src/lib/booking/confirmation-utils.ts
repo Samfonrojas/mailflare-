@@ -99,7 +99,7 @@ export function safeGuestName(name: string): string {
 	const words = name
 		.split(/\s+/)
 		.filter((word) => word && !/[@:/\\<>]/.test(word) && !/\p{L}\.\p{L}/u.test(word) && !/^www\./i.test(word));
-	return Array.from(words.join(" ")).slice(0, GUEST_NAME_MAX).join("").trim() || "guest";
+	return Array.from(words.join(" ")).slice(0, GUEST_NAME_MAX).join("").trim() || "invitado";
 }
 
 /** The guest confirmation: the event's own subject and body where set, the default template otherwise. */

@@ -14,7 +14,7 @@ import type {
 export const DEFAULT_BOOKING_RULES: BookingRules = {
 	bufferBeforeMinutes: 0,
 	bufferAfterMinutes: 0,
-	minNoticeMinutes: 60,
+	minNoticeMinutes: 0,
 	maxDaysAhead: 14,
 	maxPerDay: null,
 	capacityPerSlot: 1,
@@ -32,7 +32,7 @@ export function normalizeBookingRules(value?: Partial<BookingRules> | null): Boo
 	return {
 		bufferBeforeMinutes: boundedInteger(value?.bufferBeforeMinutes, 0, 0, 240),
 		bufferAfterMinutes: boundedInteger(value?.bufferAfterMinutes, 0, 0, 240),
-		minNoticeMinutes: boundedInteger(value?.minNoticeMinutes, 60, 0, 10080),
+		minNoticeMinutes: boundedInteger(value?.minNoticeMinutes, 0, 0, 10080),
 		maxDaysAhead: boundedInteger(value?.maxDaysAhead, 14, 1, 365),
 		maxPerDay,
 		capacityPerSlot: boundedInteger(value?.capacityPerSlot, 1, 1, 100),

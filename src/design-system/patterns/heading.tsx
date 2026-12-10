@@ -76,7 +76,7 @@ export function SectionGroup({ title, description, children, className, id }: Se
  * then the content.
  *
  * @example
- * <Section title="Language" description="Shown across the app."><LanguageSelector /></Section>
+ * <Section title={t("general.attachments")} description={t("general.attachmentsDescribe")}>{rows}</Section>
  */
 export function Section({ title, description, children, className, id }: SectionProps) {
 	return (

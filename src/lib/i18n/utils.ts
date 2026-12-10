@@ -1,9 +1,8 @@
-import en from "./en.json";
 import es from "../../../public/locales/es.json";
 import { APP_LOCALE, DEFAULT_LOCALE, locales } from "./locales";
 import type { Locale, Messages, PluralKey, TranslationKey } from "./types";
 
-export { DEFAULT_LOCALE } from "./locales";
+export { DEFAULT_LOCALE };
 export const LOCALE_COOKIE = "mailflare-locale";
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
@@ -18,10 +17,9 @@ export function getDirection(locale: Locale): "ltr" | "rtl" {
 /** Reads a static asset by path. The browser uses `fetch`; server code passes the `ASSETS` binding. */
 export type AssetReader = (path: string) => Promise<Response>;
 
-/** Fetches the catalog for a locale; Spanish and English are bundled, others load on demand from `public/locales`. */
+/** Fetches the catalog for a locale; Spanish is bundled, others load on demand from `public/locales`. */
 export async function loadMessages(locale: Locale, read: AssetReader = (path) => fetch(path)): Promise<Partial<Messages>> {
 	if (locale === APP_LOCALE) return es;
-	if (locale === DEFAULT_LOCALE) return en;
 	const response = await read(`/locales/${locale}.json`);
 	if (!response.ok) throw new Error(`Catalog for ${locale} is unavailable (${response.status})`);
 	return response.json();

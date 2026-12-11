@@ -3,7 +3,7 @@ const scriptEval = process.env.NODE_ENV === "production" ? "" : " 'unsafe-eval'"
 
 const policy = (uploadSources: string[]) => [
 	"default-src 'self'",
-	`script-src 'self' 'unsafe-inline'${scriptEval} https://challenges.cloudflare.com`,
+	`script-src 'self' 'unsafe-inline'${scriptEval} https://challenges.cloudflare.com https://static.cloudflareinsights.com`,
 	"style-src 'self' 'unsafe-inline'",
 	"img-src 'self' data: blob: https:",
 	"font-src 'self' data:",

@@ -1,5 +1,4 @@
 import { dateFromZonedFields, zonedDateFields } from "@/lib/time/utils";
-import { bookingBlockAppliesOnDate } from "./blocks-utils";
 import { timeToMinutes } from "./utils";
 import type {
 	BookingBlock,
@@ -40,12 +39,6 @@ export function normalizeBookingRules(value?: Partial<BookingRules> | null): Boo
 	};
 }
 
-function addDays(date: string, days: number): string {
-	const value = new Date(`${date}T00:00:00Z`);
-	value.setUTCDate(value.getUTCDate() + days);
-	return value.toISOString().slice(0, 10);
-}
-
 function localDateOf(value: Date, timeZone: string): string {
 	return zonedDateFields(value, timeZone).toISOString().slice(0, 10);
 }
@@ -62,7 +55,7 @@ function slotFor(event: BookingEventRecord, localDate: string, time: string): { 
 	return { startsAt, endsAt: new Date(startsAt.getTime() + event.durationMinutes * 60_000) };
 }
 
-/** The ranges an event uses on a date, or null when it is closed. A date override replaces the weekly schedule. */
+/** Los rangos que el evento usa en una fecha, o null si está cerrado. Un override reemplaza el horario semanal. */
 function rangesForDay(event: BookingEventRecord, rules: BookingRules, override: BookingDateOverride | undefined, weekday: number): BookingTimeRange[] | null {
 	if (rules.availabilityMode === "explicit") return override ? override.timeRanges : null;
 	if (override) return override.timeRanges;
@@ -70,32 +63,14 @@ function rangesForDay(event: BookingEventRecord, rules: BookingRules, override: 
 	return event.weekdayRanges?.[weekday] ?? event.timeRanges;
 }
 
-function blockInterval(block: BookingBlock, date: string): { start: Date; end: Date } | null {
-	if (!bookingBlockAppliesOnDate(block, date)) return null;
-	if (block.allDay) {
-		const start = dateFromZonedFields(new Date(`${date}T00:00:00Z`), block.timeZone);
-		const end = dateFromZonedFields(new Date(`${addDays(date, 1)}T00:00:00Z`), block.timeZone);
-		return { start, end };
-	}
-	if (!block.startTime || !block.endTime) return null;
-	const start = dateFromZonedFields(new Date(`${date}T${block.startTime}:00Z`), block.timeZone);
-	const end = dateFromZonedFields(new Date(`${date}T${block.endTime}:00Z`), block.timeZone);
-	return end > start ? { start, end } : null;
-}
-
 /**
- * Whether a host's block overlaps [start, end). Candidate dates are taken in the block's own time zone, so a block in
- * America/Bogota still hits the right slots on an event in Europe/Berlin.
+ * Los bloqueos de «Horas no disponibles» ya no se aplican ni al cálculo de cupos ni a la reserva.
+ * Se conserva la firma porque la reserva la invoca; las filas y los endpoints siguen intactos.
  */
 export function blockConflicts(blocks: BookingBlock[], start: Date, end: Date): boolean {
-	for (const block of blocks) {
-		const first = addDays(localDateOf(start, block.timeZone), -1);
-		const last = addDays(localDateOf(end, block.timeZone), 1);
-		for (let date = first; date <= last; date = addDays(date, 1)) {
-			const interval = blockInterval(block, date);
-			if (interval && interval.start < end && interval.end > start) return true;
-		}
-	}
+	void blocks;
+	void start;
+	void end;
 	return false;
 }
 
@@ -114,12 +89,12 @@ function dayAtLimit(localDate: string, event: BookingEventRecord, maxPerDay: num
 	return event.hostIds.some((hostId) => (counts.get(`${localDate}\u0000${hostId}`) ?? 0) >= maxPerDay);
 }
 
-/** Rows written for one booking of this event at exactly this slot; every host gets a row per booking. */
+/** Filas escritas para una reserva de este evento en exactamente este cupo; cada anfitrión tiene una fila. */
 function bookingsForSlot(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): BookingBusyInterval[] {
 	return busy.filter((interval) => interval.bookingEventId === event.id && interval.startsAt.getTime() === start.getTime() && interval.endsAt.getTime() === end.getTime());
 }
 
-/** Seats filled by bookings of this event at exactly this slot: one shared event holds all its attendees. */
+/** Plazas ocupadas por reservas de este evento en exactamente este cupo: un evento compartido agrupa a sus asistentes. */
 function sameSlotSeatCount(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): number {
 	const seats = new Map<string, number>();
 	for (const interval of bookingsForSlot(busy, event, start, end)) {
@@ -130,8 +105,8 @@ function sameSlotSeatCount(busy: BookingBusyInterval[], event: BookingEventRecor
 }
 
 /**
- * Bookings of this event at exactly the requested slot are capacity, not conflicts: they stay bookable until the
- * event's cap is reached. Everything else - normal events and bookings of another event - still blocks the slot.
+ * Las reservas de este evento en el cupo solicitado son capacidad, no conflictos: siguen disponibles hasta
+ * alcanzar el cupo. Todo lo demás — eventos normales y reservas de otro evento — sigue bloqueando el cupo.
  */
 function busyOverlaps(busy: BookingBusyInterval[], event: BookingEventRecord, start: Date, end: Date): boolean {
 	const sameSlot = new Set(bookingsForSlot(busy, event, start, end));
@@ -139,8 +114,8 @@ function busyOverlaps(busy: BookingBusyInterval[], event: BookingEventRecord, st
 }
 
 /**
- * Pure slot computation: no database access. The loader expands calendar occurrences into `busy`, and callers pass
- * rules, overrides and blocks as stored. With no extra rows every default reproduces the historical slot list.
+ * Cálculo puro de cupos: sin acceso a base de datos. El cargador expande las ocurrencias del calendario en `busy`.
+ * El parámetro `blocks` se mantiene por compatibilidad de la API, pero los bloqueos ya no se aplican.
  */
 export function computeBookingSlots({
 	event,
@@ -190,7 +165,7 @@ export function computeBookingSlots({
 	return slots;
 }
 
-/** Whether one requested slot is still offered under the event's current rules, overrides and blocks. */
+/** Si un cupo solicitado sigue ofreciéndose según las reglas y los overrides del evento. */
 export function bookingSlotAllowed({
 	event,
 	rules,

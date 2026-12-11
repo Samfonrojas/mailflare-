@@ -11,11 +11,21 @@ export function bookingEventIdFromDescription(description: string | null | undef
 }
 
 /**
- * Which booking event a calendar row came from. New rows carry the marker; rows created before it fall back to the
- * title/description shape `createBookedCalendarEvents` has always written.
+ * Devuelve el id del evento de reserva desde el vínculo interno (`invite_message_id`) o, si no está, desde el
+ * marcador heredado que se escribía en la descripción. Así no se pierden las reservas antiguas.
  */
-export function calendarEventBookingId(event: { title: string; description: string | null }, bookingEvent: { id: string; name: string }): string | null {
-	const marked = bookingEventIdFromDescription(event.description);
+export function bookingEventIdFromRow(event: { description?: string | null; inviteMessageId?: string | null }): string | null {
+	const internal = event.inviteMessageId ? bookingEventIdFromDescription(event.inviteMessageId) : null;
+	return internal ?? bookingEventIdFromDescription(event.description);
+}
+
+/**
+ * Which booking event a calendar row came from. New rows carry the internal link; rows created before it fall back
+ * to the old title/description shape (in English and in Spanish).
+ */
+export function calendarEventBookingId(event: { title: string; description: string | null; inviteMessageId?: string | null }, bookingEvent: { id: string; name: string }): string | null {
+	const marked = bookingEventIdFromRow(event);
 	if (marked) return marked;
+	if (event.title.startsWith(`${bookingEvent.name} con `) && (event.description ?? "").startsWith("Reservado por ")) return bookingEvent.id;
 	return event.title.startsWith(`${bookingEvent.name} with `) && (event.description ?? "").startsWith("Booked by ") ? bookingEvent.id : null;
 }

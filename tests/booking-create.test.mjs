@@ -68,9 +68,26 @@ test("an existing marked event receives the new attendee instead of a second row
 		.run(`Booked by First (first@example.net)\n\nmailflare-booking:evt1`, JSON.stringify(["first@example.net"]), Date.parse(START) / 1000, Date.parse(END) / 1000);
 	const event = { ...bookingEvent, id: "evt1" };
 	assert.equal(await createBookedCalendarEvents({ DB: database }, event, "Guest", "guest@example.net", START, END), true);
-	const rows = database.db.prepare("SELECT attendees, description FROM calendar_events WHERE user_id = 'host'").all();
+	const rows = database.db.prepare("SELECT attendees, description, invite_message_id FROM calendar_events WHERE user_id = 'host'").all();
 	assert.equal(rows.length, 1);
 	assert.deepEqual(JSON.parse(rows[0].attendees), ["first@example.net", "guest@example.net"]);
 	assert.match(rows[0].description, /mailflare-booking:evt1/);
-	assert.match(rows[0].description, /Also booked by Guest \(guest@example\.net\)/);
+	assert.match(rows[0].description, /También reservado por Guest \(guest@example\.net\)/);
+	assert.equal(rows[0].invite_message_id, "mailflare-booking:evt1");
+});
+
+test("nuevas reservas: título y descripción en español sin marcador visible", async (t) => {
+	const database = new SqliteDatabase(":memory:");
+	t.after(() => database.db.close());
+	await applyMigrations(database, join(root, "drizzle/migrations"));
+	database.db.exec("INSERT INTO users (id, email, password_hash, name, created_at) VALUES ('host', 'host@example.com', 'hash', 'Host', 1)");
+	database.db.prepare("INSERT INTO booking_events (id, user_id, name, duration_minutes, created_at, updated_at) VALUES ('evt1', 'host', 'Intro', 60, 1, 1)").run();
+	database.db.prepare("INSERT INTO booking_event_rules (event_id, capacity_per_slot, updated_at) VALUES ('evt1', 1, 1)").run();
+	const event = { ...bookingEvent, id: "evt1" };
+	assert.equal(await createBookedCalendarEvents({ DB: database }, event, "Ana", "ana@example.net", START, END, "Sin cafeína"), true);
+	const row = database.db.prepare("SELECT title, description, invite_message_id FROM calendar_events WHERE user_id = 'host'").get();
+	assert.equal(row.title, "Intro con Ana");
+	assert.equal(row.description, "Reservado por Ana (ana@example.net)\n\nSin cafeína");
+	assert.doesNotMatch(row.description, /mailflare-booking:|with |Booked by|Also booked by/);
+	assert.equal(row.invite_message_id, "mailflare-booking:evt1");
 });

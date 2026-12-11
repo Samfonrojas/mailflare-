@@ -688,7 +688,9 @@ export default function CalendarPage() {
           <div className="grid" style={{ gridTemplateColumns: `64px repeat(${days.length}, minmax(0, 1fr))`, height: (CALENDAR_END_HOUR - CALENDAR_START_HOUR) * CALENDAR_HOUR_HEIGHT }}>
             <div className="relative">
               {Array.from({ length: CALENDAR_END_HOUR - CALENDAR_START_HOUR }, (_, index) => (
-                <span key={index} className={`absolute right-3 text-xs text-fg-body ${index === 0 ? "" : "-translate-y-1/2"}`} style={{ top: index * CALENDAR_HOUR_HEIGHT }}>{index % 2 == 0 ? null : formatHour(CALENDAR_START_HOUR + index)}</span>
+                <span key={index} className={clsx("absolute right-3 whitespace-nowrap text-xs font-medium tabular-nums text-fg-body", index === 0 ? "" : "-translate-y-1/2")} style={{ top: index * CALENDAR_HOUR_HEIGHT }}>
+                  {index % 2 === 0 ? null : formatHour(CALENDAR_START_HOUR + index)}
+                </span>
               ))}
             </div>
             {days.map((day) => (
@@ -705,8 +707,10 @@ export default function CalendarPage() {
                 onDrop={(event) => {
                   event.preventDefault();
                   if (draggedEvent) void moveEvent(draggedEvent, day, event.clientY - event.currentTarget.getBoundingClientRect().top - dragOffsetPixels.current);
-                }}
-                style={{ backgroundImage: "linear-gradient(to bottom, transparent calc(100% - 1px), var(--color-neutral-100) calc(100% - 1px))", backgroundSize: `100% ${CALENDAR_HOUR_HEIGHT}px` }}>
+                }}>
+                {Array.from({ length: CALENDAR_END_HOUR - CALENDAR_START_HOUR - 1 }, (_, index) => (
+                  <div key={index} aria-hidden="true" className="pointer-events-none absolute inset-x-0 border-t border-line" style={{ top: (index + 1) * CALENDAR_HOUR_HEIGHT }} />
+                ))}
                 <Button type="button" variant="ghost" size="icon" aria-label={t("calendar.addEventOn", { date: formatUserDate(day, { dateStyle: "short" }) })} onClick={(event) => openNewEvent(day, dropStartForPosition(day, event.nativeEvent.offsetY))} className="absolute inset-0 z-0 h-full w-full cursor-crosshair rounded-xl p-0" />
                 <DayEvents day={day} events={events} currentTime={currentTime} busy={busy} activeEventId={activeEventId}
                   onEdit={onEditEvent} onDragStart={onEventDragStart} onDragEnd={onEventDragEnd}

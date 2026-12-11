@@ -78,46 +78,44 @@ test("with no extra rows the default slot list is unchanged", () => {
 	assert.equal(day.at(-1), "16:00");
 });
 
-test("an all-day block removes every slot on its dates", () => {
+test("un bloqueo de todo el día no quita cupos", () => {
 	const list = slots({ blocks: [block()] });
-	assert.deepEqual(timesOn(list, "2030-01-07"), []);
+	assert.ok(timesOn(list, "2030-01-07").includes("09:00"));
 	assert.ok(timesOn(list, "2030-01-08").includes("09:00"));
 });
 
-test("an hour range only removes slots that overlap it", () => {
+test("un bloqueo por horas no quita ningún cupo", () => {
 	const list = slots({ blocks: [block({ allDay: false, startTime: "10:00", endTime: "11:00" })] });
 	const day = timesOn(list, "2030-01-07");
 	assert.equal(day[0], "09:00");
-	assert.ok(!day.includes("09:15"));
-	assert.ok(!day.includes("10:45"));
+	assert.ok(day.includes("09:15"));
+	assert.ok(day.includes("10:45"));
 	assert.ok(day.includes("11:00"));
 });
 
-test("a multi-day block removes each date in the inclusive range", () => {
+test("un bloqueo de varios días no afecta ninguna fecha", () => {
 	const list = slots({ blocks: [block({ endDate: "2030-01-08" })] });
-	assert.deepEqual(timesOn(list, "2030-01-07"), []);
-	assert.deepEqual(timesOn(list, "2030-01-08"), []);
+	assert.ok(timesOn(list, "2030-01-07").includes("09:00"));
+	assert.ok(timesOn(list, "2030-01-08").includes("09:00"));
 	assert.ok(timesOn(list, "2030-01-09").includes("09:00"));
 });
 
-test("a weekly block repeats only on its chosen weekdays, forever when the end date is empty", () => {
+test("un bloqueo semanal no cambia los cupos", () => {
 	const list = slots({ blocks: [block({ startDate: "2030-01-07", endDate: null, repeat: "weekly", weekdays: [5] })] });
-	assert.deepEqual(timesOn(list, "2030-01-11"), []);
+	assert.ok(timesOn(list, "2030-01-11").includes("09:00"));
 	assert.ok(timesOn(list, "2030-01-07").includes("09:00"));
 	assert.ok(list.some((slot) => slot.localDate > "2030-01-14"));
 });
 
-test("blocks are read in their own time zone against an event in another zone", () => {
+test("los bloqueos en otra zona no afectan los cupos", () => {
 	const event = { timeZone: "Europe/Berlin", weekdays: [0, 1, 2, 3, 4, 5, 6] };
 	const rules = { minNoticeMinutes: 0 };
-	const unblocked = slots({ event, rules });
-	assert.equal(timesOn(unblocked, "2030-01-07")[0], "09:00");
-	// 03:00–04:00 in Bogota is 08:00–09:00 UTC, exactly Berlin's 09:00 slot in January.
+	const sinBloqueos = slots({ event, rules });
+	assert.equal(timesOn(sinBloqueos, "2030-01-07")[0], "09:00");
 	const list = slots({ event, rules, blocks: [block({ timeZone: "America/Bogota", allDay: false, startTime: "03:00", endTime: "04:00" })] });
 	const day = timesOn(list, "2030-01-07");
-	assert.ok(!day.includes("09:00"));
-	assert.ok(!day.includes("09:45"));
-	assert.equal(day[0], "10:00");
+	assert.equal(day[0], "09:00");
+	assert.ok(day.includes("09:45"));
 });
 
 test("a date override replaces the weekly ranges and opens another weekday", () => {
@@ -200,23 +198,23 @@ test("event input without per-weekday hours stays valid and bad per-day hours ar
 	assert.deepEqual(parseBookingWeekdayRangesInput({ 1: [{ startTime: "12:00", endTime: "13:00" }] }, 30), { 1: [{ startTime: "12:00", endTime: "13:00" }] });
 });
 
-test("a monthly-nth block covers only the chosen occurrence of that weekday", () => {
+test("un bloqueo mensual no cambia los cupos", () => {
 	const monthly = block({ startDate: "2030-01-01", endDate: null, repeat: "monthly-nth", weekdays: [1], nth: 1 });
 	const rules = { maxDaysAhead: 60 };
 	const list = slots({ blocks: [monthly], rules });
-	assert.deepEqual(timesOn(list, "2030-01-07"), []);
+	assert.ok(timesOn(list, "2030-01-07").includes("09:00"));
 	assert.ok(timesOn(list, "2030-01-14").includes("09:00"));
-	assert.deepEqual(timesOn(list, "2030-02-04"), []);
+	assert.ok(timesOn(list, "2030-02-04").includes("09:00"));
 	assert.ok(timesOn(list, "2030-02-11").includes("09:00"));
 });
 
-test("nth -1 blocks the last weekday of the month", () => {
+test("el último día del mes con bloqueo mensual mantiene sus cupos", () => {
 	const monthly = block({ startDate: "2030-01-01", endDate: null, repeat: "monthly-nth", weekdays: [1], nth: -1 });
 	const rules = { maxDaysAhead: 60 };
 	const list = slots({ blocks: [monthly], rules });
-	assert.deepEqual(timesOn(list, "2030-01-28"), []);
+	assert.ok(timesOn(list, "2030-01-28").includes("09:00"));
 	assert.ok(timesOn(list, "2030-01-21").includes("09:00"));
-	assert.deepEqual(timesOn(list, "2030-02-25"), []);
+	assert.ok(timesOn(list, "2030-02-25").includes("09:00"));
 });
 
 test("monthly-nth block input is validated and stored inside the weekdays column", () => {
@@ -242,9 +240,11 @@ async function fixture(t, { blocked = false, busy = false } = {}) {
 const START = "2030-01-07T10:00:00.000Z";
 const END = "2030-01-07T11:00:00.000Z";
 
-test("createBookedCalendarEvents refuses a slot that now falls inside a block", async (t) => {
+test("createBookedCalendarEvents reserva aunque exista un bloqueo y conserva la fila", async (t) => {
 	const env = await fixture(t, { blocked: true });
-	assert.equal(await createBookedCalendarEvents(env, bookingEvent(), "Guest", "guest@example.net", START, END), false);
+	assert.equal(await createBookedCalendarEvents(env, bookingEvent(), "Guest", "guest@example.net", START, END), true);
+	const filas = env.DB.db.prepare("select count(*) as total from booking_blocks").get();
+	assert.equal(filas.total, 1);
 });
 
 test("createBookedCalendarEvents refuses a double booking", async (t) => {

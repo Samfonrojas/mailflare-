@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { headerButtonClass, mobilePrimaryActionClass } from "@/components/page-header-utils";
 import clsx from "clsx";
-import { Ban, CalendarDays, Check, Clock3, Copy, ExternalLink, MapPin, MoreHorizontal, Plus } from "@/components/icons";
+import { CalendarDays, Check, Clock3, Copy, ExternalLink, MapPin, MoreHorizontal, Plus } from "@/components/icons";
 import toast from "react-hot-toast";
 import { AppToaster } from "@/components/app-toaster";
 import { useLanguage } from "@/components/language-provider";
@@ -18,7 +18,6 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 	IconButton,
-	Tooltip,
 } from "@/design-system";
 import { RouteLoadingBarPortal } from "@/components/route-loading-bar-portal";
 import { authFetch } from "@/lib/auth/client";
@@ -27,12 +26,11 @@ import { useSidebar } from "@/components/sidebar-state";
 import { UpcomingSidebar } from "../upcoming-sidebar";
 import { BookingEditor } from "./booking-editor";
 import { BookingListSkeleton } from "./booking-list-skeleton";
-import { UnavailableTimesDialog } from "./unavailable-times";
 import { visibleBookingEvents } from "./default-events";
 import type { BookingEvent, BookingForm, BookingHost } from "./types";
 import { availabilityLabel, durationLabel, emptyBookingForm, formFromEvent } from "./utils";
 
-// The header slot is a node in the layout; it never changes once mounted, so there is nothing to subscribe to.
+// El encabezado es un nodo del layout: no cambia después de montarse, así que no hay nada que suscribir.
 const subscribeToHeaderSlot = () => () => {};
 const getHeaderSlot = () => document.getElementById("calendar-header-slot");
 const getServerHeaderSlot = () => null;
@@ -46,8 +44,6 @@ export default function BookingsPage() {
 	const minimal = sidebarMinimal || mobile;
 	const [events, setEvents] = useState<BookingEvent[]>([]);
 	const [username, setUsername] = useState("");
-	const [hosts, setHosts] = useState<BookingHost[]>([]);
-	const [canManageHosts, setCanManageHosts] = useState(false);
 	const [currentUserId, setCurrentUserId] = useState("");
 	const [loading, setLoading] = useState(true);
 	const [editingId, setEditingId] = useState<string | null>(null);
@@ -56,21 +52,15 @@ export default function BookingsPage() {
 	const [saving, setSaving] = useState(false);
 	const [menuId, setMenuId] = useState<string | null>(null);
 	const [savingTemplateId, setSavingTemplateId] = useState<string | null>(null);
-	const [blocksOpen, setBlocksOpen] = useState(false);
 	const listEvents = visibleBookingEvents(events, currentUserId, getUserTimeZone());
 
 	useEffect(() => {
 		let active = true;
 		void authFetch("/api/booking").then(async (response) => {
 			if (!response.ok) throw new Error();
-			return response.json() as Promise<{ events: BookingEvent[]; username: string | null; currentUser: BookingHost; canManageHosts: boolean }>;
-		}).then(async (data) => {
-			if (active) { setEvents(data.events); setUsername(data.username ?? ""); setHosts([data.currentUser]); setCurrentUserId(data.currentUser.id); }
-			if (!data.canManageHosts) return;
-			const response = await authFetch("/api/accounts");
-			if (!response.ok) { if (active) toast.error(t("booking.hostListFailed")); return; }
-			const accounts = await response.json() as { accounts: (BookingHost & { disabled: boolean; calendarEnabled?: boolean })[] };
-			if (active) { setHosts([data.currentUser, ...accounts.accounts.filter((account) => !account.disabled && account.calendarEnabled !== false && account.id !== data.currentUser.id).map(({ id, name, email, hasAvatar }) => ({ id, name, email, hasAvatar }))]); setCanManageHosts(true); }
+			return response.json() as Promise<{ events: BookingEvent[]; username: string | null; currentUser: BookingHost }>;
+		}).then((data) => {
+			if (active) { setEvents(data.events); setUsername(data.username ?? ""); setCurrentUserId(data.currentUser.id); }
 		})
 			.catch(() => { if (active) toast.error(t("booking.loadFailed")); })
 			.finally(() => { if (active) setLoading(false); });
@@ -133,21 +123,13 @@ export default function BookingsPage() {
 		catch { toast.error(t("booking.copyFailed")); }
 	}
 
-	const blocksLabel = t("booking.blocks.open");
-
 	return <div className={clsx("flex h-full min-h-0 flex-col bg-canvas pl-3 max-md:pl-0 transition-[gap] duration-200 ease-in-out motion-reduce:transition-none lg:flex-row", minimal ? "gap-0" : "gap-3")}>
 		<AppToaster />
-		<UnavailableTimesDialog open={blocksOpen} onOpenChange={setBlocksOpen} />
 		{loading && <RouteLoadingBarPortal />}
 		{headerTarget && createPortal(
 			<div className="flex min-w-0 flex-1 items-center justify-between gap-3">
 				<h1 className="truncate text-xl font-semibold text-fg">{t("calendar.bookings")}</h1>
-				<div className="flex shrink-0 items-center gap-2 max-md:pr-2">
-					<Tooltip label={blocksLabel}>
-						<IconButton type="button" aria-label={blocksLabel} title={blocksLabel} onClick={() => setBlocksOpen(true)} className={headerButtonClass}>
-							<Ban className="h-5 w-5" aria-hidden="true" />
-						</IconButton>
-					</Tooltip>
+				<div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 max-md:pr-2">
 					<Button asChild variant="round" size="round" className={headerButtonClass}>
 						<Link href={`/c/${username}`} target="_blank" rel="noopener noreferrer" aria-label={t("booking.openPage", { name: username })}>
 							<ExternalLink size={20} aria-hidden="true" />
@@ -189,7 +171,7 @@ export default function BookingsPage() {
 											<p className="mt-2 text-sm text-fg-muted">{availabilityLabel(event, t)}</p>
 										</div>
 									</div>
-									<div className="ml-auto flex items-center gap-2 max-md:ml-9 max-md:w-full">
+									<div className="ml-auto flex min-w-0 flex-wrap items-center gap-2 max-md:ml-9 max-md:w-full">
 										{event.enabled ? <>
 											<Button type="button" variant="outline" onClick={() => void copyLink(event)} className={rowActionClass}>
 												<Copy className="h-4 w-4" aria-hidden="true" />{t("booking.copyLink")}
@@ -217,7 +199,7 @@ export default function BookingsPage() {
 						</section>
 					</div>
 				</div>
-				{form && <BookingEditor form={form} open={panelOpen} editingId={editingId} username={username} hosts={hosts} canManageHosts={canManageHosts} currentUserId={currentUserId} saving={saving} onChange={setForm} onClose={closeEditor} onSave={() => void save()} onDelete={() => { const event = events.find((item) => item.id === editingId); if (event) void remove(event); }} onToggleEnabled={() => { const event = events.find((item) => item.id === editingId); if (event) void setEnabled(event, !event.enabled); }} onClosed={() => { if (!panelOpen) { setForm(null); setEditingId(null); } }} />}
+				{form && <BookingEditor form={form} open={panelOpen} editingId={editingId} username={username} saving={saving} onChange={setForm} onClose={closeEditor} onSave={() => void save()} onClosed={() => { if (!panelOpen) { setForm(null); setEditingId(null); } }} />}
 			</div>
 		</section>
 	</div>;

@@ -74,7 +74,7 @@ async function fixture(t, { capacity, hosts = ["host"] }) {
 }
 
 function eventRows(database) {
-	return database.db.prepare("SELECT id, user_id, starts_at, attendees FROM calendar_events ORDER BY user_id, starts_at").all();
+	return database.db.prepare("SELECT id, user_id, title, starts_at, attendees FROM calendar_events ORDER BY user_id, starts_at").all();
 }
 
 function seatCount(database) {
@@ -89,6 +89,11 @@ test("three guests share one calendar event for a single host", async (t) => {
 	}
 	const rows = eventRows(env.DB);
 	assert.equal(rows.length, 1);
+	assert.match(rows[0].title, /^Intro con Guest 1$/);
+	const stored = env.DB.db.prepare("SELECT description, invite_message_id FROM calendar_events").get();
+	assert.match(stored.description, /^Reservado por Guest 1 \(guest1@example\.net\)/);
+	assert.doesNotMatch(stored.description, /mailflare-booking:/);
+	assert.equal(stored.invite_message_id, "mailflare-booking:evt1");
 	assert.deepEqual(JSON.parse(rows[0].attendees), ["guest1@example.net", "guest2@example.net", "guest3@example.net"]);
 	assert.equal(seatCount(env.DB), 3);
 

@@ -115,6 +115,12 @@ function insertBooking(db, index) {
 	insertCalendarEvent(db, { id: `booking-${index}`, title: `Intro with Guest ${index}`, description: `Booked by Guest ${index} (guest@example.net)\n\n${MARKER}` });
 }
 
+/** Fila nueva: el vínculo vive en invite_message_id y la descripción es solo texto visible en español. */
+function insertInternalBooking(db, index) {
+	db.prepare("INSERT INTO calendar_events (id, user_id, title, description, invite_message_id, attendees, starts_at, ends_at, created_at, updated_at) VALUES (?, 'host', ?, ?, ?, ?, ?, ?, 1, 1)")
+		.run(`internal-${index}`, `Intro con Guest ${index}`, `Reservado por Guest ${index} (guest@example.net)`, MARKER, JSON.stringify([`guest${index}@example.net`]), Date.parse(START) / 1000, Date.parse(END) / 1000);
+}
+
 test("the insert shares one event across five bookings for a slot and rejects the sixth", async (t) => {
 	const { env, db } = await fixture(t, 5);
 	const event = bookingEvent();
@@ -146,6 +152,18 @@ test("a slot filled by earlier bookings is rejected even when the page was stale
 	assert.equal(await createBookedCalendarEvents(env, bookingEvent(), "Guest 3", "guest3@example.net", START, END), false);
 });
 
+test("el vínculo interno comparte el evento y descuenta el cupo sin marcador en la descripción", async (t) => {
+	const { env, db } = await fixture(t, 2);
+	insertInternalBooking(db, 1);
+	assert.equal(await createBookedCalendarEvents(env, bookingEvent(), "Guest 2", "guest2@example.net", START, END), true);
+	const rows = db.prepare("SELECT id, attendees, description, invite_message_id FROM calendar_events").all();
+	assert.equal(rows.length, 1);
+	assert.deepEqual(JSON.parse(rows[0].attendees), ["guest1@example.net", "guest2@example.net"]);
+	assert.equal(rows[0].invite_message_id, MARKER);
+	assert.doesNotMatch(rows[0].description, /mailflare-booking:/);
+	assert.equal(await createBookedCalendarEvents(env, bookingEvent(), "Guest 3", "guest3@example.net", START, END), false);
+});
+
 test("every locale translates the slot-unavailable and capacity labels", () => {
 	const localesDir = join(root, "public", "locales");
 	const files = ["en.json", ...readdirSync(localesDir).filter((file) => file.endsWith(".json"))];
@@ -160,8 +178,17 @@ test("every locale translates the slot-unavailable and capacity labels", () => {
 	}
 	const es = JSON.parse(readFileSync(join(localesDir, "es.json"), "utf8"));
 	assert.equal(es["public.slotUnavailable"], "Ese horario ya no está disponible.");
+	assert.equal(es["public.slotsLeft.one"], "Queda {count} cupo");
+	assert.equal(es["public.slotsLeft.other"], "Quedan {count} cupos");
+	assert.equal(es["public.notesLabel"], "Notas (opcional)");
+	assert.ok(es["public.notesPlaceholder"]);
+	assert.equal(en["public.slotsLeft.one"], "{count} seat left");
+	assert.equal(en["public.notesLabel"], "Notes (optional)");
 	const page = readFileSync(join(root, "src", "app", "book", "[userId]", "[eventId]", "page.tsx"), "utf8");
 	assert.ok(page.includes('t("public.slotUnavailable")'), "booking page translates the API error");
+	assert.ok(page.includes('t("public.notesLabel")'), "booking page uses the short notes label");
+	assert.ok(!page.includes("booking-time-zone"), "booking page has no time zone dropdown");
+	assert.ok(page.includes('PUBLIC_BOOKING_TIME_ZONE'), "booking page fixes America/Bogota");
 	const route = readFileSync(join(root, "src", "app", "api", "public", "booking", "[eventId]", "route.ts"), "utf8");
 	assert.ok(route.includes("Ese horario ya no está disponible."), "API answers in Spanish");
 	assert.ok(!route.includes("That time is no longer available."), "API no longer answers in English");

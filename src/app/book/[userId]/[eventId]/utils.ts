@@ -1,8 +1,10 @@
 import { getDisplayLocale } from "@/lib/time/utils";
 import { defaultTranslator } from "@/lib/i18n/utils";
 import type { BookingSlot } from "../types";
-import { isValidTimeZone } from "@/lib/time/utils";
 import type { BookingPageSelection } from "./types";
+
+/** Las páginas públicas usan siempre esta zona, sin selector para el visitante. */
+export const PUBLIC_BOOKING_TIME_ZONE = "America/Bogota";
 
 export function readBookingPageSelection(search: string): BookingPageSelection {
 	const params = new URLSearchParams(search);
@@ -12,14 +14,14 @@ export function readBookingPageSelection(search: string): BookingPageSelection {
 	const rawSlot = params.get("slot");
 	const parsedSlot = rawSlot ? new Date(rawSlot) : null;
 	const slotStartsAt = parsedSlot && !Number.isNaN(parsedSlot.getTime()) ? parsedSlot.toISOString() : null;
-	const rawTimeZone = params.get("timeZone");
-	return { date, slotStartsAt, timeZone: rawTimeZone && isValidTimeZone(rawTimeZone) ? rawTimeZone : null };
+	// La zona del visitante ya no se elige: los enlaces antiguos con `timeZone` se leen con Bogotá.
+	return { date, slotStartsAt, timeZone: PUBLIC_BOOKING_TIME_ZONE };
 }
 
 export function writeBookingPageSelection(date: string, slotStartsAt: string | null, timeZone: string, replace = false): void {
 	const url = new URL(window.location.href);
 	url.searchParams.set("date", date);
-	url.searchParams.set("timeZone", timeZone);
+	url.searchParams.set("timeZone", timeZone || PUBLIC_BOOKING_TIME_ZONE);
 	if (slotStartsAt) url.searchParams.set("slot", slotStartsAt);
 	else url.searchParams.delete("slot");
 	const nextUrl = `${url.pathname}${url.search}${url.hash}`;

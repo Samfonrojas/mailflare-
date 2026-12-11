@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { calendarEvents } from "@/db/schema";
 import { charIndex, concatText, jsonArrayAppendUnique, jsonArrayLength } from "@/db/sql";
@@ -11,12 +11,17 @@ import { blockConflicts, DEFAULT_BOOKING_RULES } from "./slots";
 import type { BookingEventRecord } from "./types";
 
 const COLUMNS = [
-	"id", "user_id", "mailbox_id", "title", "description", "location", "attendees", "color", "repeat", "repeat_days",
+	"id", "user_id", "mailbox_id", "title", "description", "invite_message_id", "location", "attendees", "color", "repeat", "repeat_days",
 	"excluded_occurrences", "time_zone", "starts_at", "ends_at", "created_at", "updated_at",
 ];
 
 function identifiers(names: string[]): SQL {
 	return sql.join(names.map((name) => sql.identifier(name)), sql`, `);
+}
+
+/** El vínculo del evento va en invite_message_id; los eventos anteriores lo dejaban en la descripción. */
+function markedWith(marker: string): SQL {
+	return or(eq(calendarEvents.inviteMessageId, marker), gt(charIndex(calendarEvents.description, marker), 0))!;
 }
 
 /** The guest addresses stored in an event's attendees JSON; malformed or non-string entries are ignored. */
@@ -55,17 +60,18 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 	const capacity = rules.capacityPerSlot;
 	const conflictStart = startSeconds - rules.bufferBeforeMinutes * 60;
 	const conflictEnd = endSeconds + rules.bufferAfterMinutes * 60;
-	const description = [`Booked by ${guestName} (${guestEmail})`, notes, event.id ? bookingMarker(event.id) : ""].filter(Boolean).join("\n\n");
+	const marker = event.id ? bookingMarker(event.id) : "";
+	// El texto visible y editable es solo español; el vínculo interno viaja en invite_message_id.
+	const description = [`Reservado por ${guestName} (${guestEmail})`, notes].filter(Boolean).join("\n\n");
 	// The oldest event for this booking event and slot is the shared one; legacy duplicates are left alone.
 	const shared = new Map<string, { id: string; attendees: string }>();
 	if (event.id) {
-		const marker = bookingMarker(event.id);
 		for (const hostId of hostIds) {
 			const [row] = await db.select({ id: calendarEvents.id, attendees: calendarEvents.attendees }).from(calendarEvents).where(and(
 				eq(calendarEvents.userId, hostId),
 				eq(calendarEvents.startsAt, new Date(startSeconds * 1000)),
 				eq(calendarEvents.endsAt, new Date(endSeconds * 1000)),
-				gt(charIndex(calendarEvents.description, marker), 0),
+				markedWith(marker),
 			)).orderBy(asc(calendarEvents.createdAt)).limit(1);
 			if (row && attendeeEmails(row.attendees).length) shared.set(hostId, row);
 		}
@@ -77,14 +83,13 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 	// Seats already gone: attendee count on a shared event, or the number of legacy rows for that host.
 	let occupied = 0;
 	if (event.id) {
-		const marker = bookingMarker(event.id);
 		for (const hostId of hostIds) {
 			const [row] = await db.select({ count: sql<number>`count(*)` }).from(calendarEvents).where(and(
 				eq(calendarEvents.userId, hostId),
 				eq(calendarEvents.startsAt, new Date(startSeconds * 1000)),
 				eq(calendarEvents.endsAt, new Date(endSeconds * 1000)),
 				eq(calendarEvents.repeat, "none"),
-				gt(charIndex(calendarEvents.description, marker), 0),
+				markedWith(marker),
 			));
 			const legacyRows = Number(row?.count ?? 0);
 			// A shared event holds the seats in its attendees list; legacy one-guest-per-row bookings are
@@ -98,7 +103,7 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 	// Earlier bookings of this event at this exact slot fill its seats; they are not a host conflict. Legacy
 	// single-seat events keep counting them, so the historical no-double-booking rule holds.
 	const sameSlotExclusion = capacity > 1 && event.id
-		? sql`and not (busy.${sql.identifier("starts_at")} = ${startSeconds} and busy.${sql.identifier("ends_at")} = ${endSeconds} and busy.${sql.identifier("description")} like ${event.id ? `%${bookingMarker(event.id)}%` : null})`
+		? sql`and not (busy.${sql.identifier("starts_at")} = ${startSeconds} and busy.${sql.identifier("ends_at")} = ${endSeconds} and (coalesce(busy.${sql.identifier("invite_message_id")}, '') = ${marker} or busy.${sql.identifier("description")} like ${`%${marker}%`}))`
 		: sql``;
 	const hostList = sql.join(hostIds.map((id) => sql`${id}`), sql`, `);
 	// The same events availableBookingSlots ignores: declined, cancelled and not-yet-answered ones are not on the calendar.
@@ -115,7 +120,7 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 		if (freshHosts.length) {
 			const requested = sql.join(freshHosts.map((id, index) => sql`select ${id} as host_id, ${eventIds[index]} as event_id`), sql` union all `);
 			await db.run(sql`insert into ${calendarEvents} (${identifiers(COLUMNS)})
-				select requested_hosts.event_id, requested_hosts.host_id, null, ${`${event.name} with ${guestName}`}, ${description}, ${event.location},
+				select requested_hosts.event_id, requested_hosts.host_id, null, ${`${event.name} con ${guestName}`}, ${description}, ${marker || null}, ${event.location},
 					${JSON.stringify(shared.size ? attendees : [guestEmail])}, ${event.color}, 'none', '[]', '[]', ${event.timeZone}, ${startSeconds}, ${endSeconds}, ${nowSeconds}, ${nowSeconds}
 				from (${requested}) requested_hosts
 				where (select count(*) from ${calendarEvents} busy where busy.${sql.identifier("user_id")} in (${hostList}) and busy.${sql.identifier("repeat")} = 'none'
@@ -135,13 +140,14 @@ export async function createBookedCalendarEvents(env: CloudflareEnv, event: Book
 			return false;
 		}
 	}
-	const alsoBooked = `\n\nAlso booked by ${guestName} (${guestEmail})`;
+	const alsoBooked = `\n\nTambién reservado por ${guestName} (${guestEmail})`;
 	for (const row of shared.values()) {
 		try {
-			// The JSON-length guard keeps a full shared event from taking another seat if two requests race.
+			// El guarda de longitud JSON evita que un evento compartido lleno tome otro cupo si dos peticiones compiten.
 			await db.run(sql`update ${calendarEvents}
 				set ${sql.identifier("attendees")} = ${jsonArrayAppendUnique(calendarEvents.attendees, guestEmail)},
 					${sql.identifier("description")} = ${concatText(sql`${calendarEvents.description}`, alsoBooked)},
+					${sql.identifier("invite_message_id")} = ${marker},
 					${sql.identifier("updated_at")} = ${nowSeconds}
 				where ${sql.identifier("id")} = ${row.id} and coalesce(${jsonArrayLength(calendarEvents.attendees)}, 0) < ${capacity}`);
 		} catch {

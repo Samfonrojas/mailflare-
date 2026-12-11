@@ -7,7 +7,6 @@ import { dateFromZonedFields, zonedDateFields } from "@/lib/time/utils";
 import { parseCalendarRepeatDays, parseExcludedOccurrences } from "@/lib/calendar/recurrence";
 import { expandEvent, expandEventOccurrences } from "@/lib/calendar/rrule";
 import { OFF_CALENDAR_RESPONSES } from "@/lib/calendar/response-status";
-import { getBookingBlocksForHosts } from "./blocks";
 import { calendarEventBookingId } from "./markers";
 import { getBookingDateOverrides, getBookingEventRules } from "./rules";
 import { computeBookingSlots } from "./slots";
@@ -21,7 +20,7 @@ function daysInMonthUtc(year: number, month: number): number {
 	return new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
 }
 
-/** Day of the month of the nth `weekday` (0-6): week 1-5 from the first, -1 is the last; a missing week falls back to the last one. */
+/** Día del mes del enésimo `weekday` (0-6): semanas 1-5 desde el primero, -1 el último; una semana inexistente cae en la última. */
 function nthWeekdayOfMonth(year: number, month: number, weekday: number, week: number): number {
 	const dim = daysInMonthUtc(year, month);
 	if (week === -1) {
@@ -36,19 +35,19 @@ function nthWeekdayOfMonth(year: number, month: number, weekday: number, week: n
 
 type BookingOverride = { occurrenceMs: number; startsAt: Date; endsAt: Date };
 
-/** Whether the rule of `event` has an occurrence on the wall-clock day `day` (UTC-midnight wall fields of its zone). */
+/** Si la regla de `event` tiene una ocurrencia en el día natural `day` (campos UTC de medianoche de su zona). */
 function ruleOccursOnDay(event: ExistingCalendarEvent, day: Date, firstWall: Date, interval: number): boolean {
 	const days = Math.round((Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate()) - Date.UTC(firstWall.getUTCFullYear(), firstWall.getUTCMonth(), firstWall.getUTCDate())) / 86_400_000);
 	if (days < 0) return false;
 	const months = (day.getUTCFullYear() - firstWall.getUTCFullYear()) * 12 + day.getUTCMonth() - firstWall.getUTCMonth();
 	if (event.repeat === "daily") return days % interval === 0;
 	if (event.repeat === "weekly") return days % (7 * interval) === 0;
-	// A listed-days repeat steps day by day, so its interval is always 1.
+	// Una repetición por días listados avanza día a día, así que su intervalo siempre es 1.
 	if (event.repeat === "weekdays") return parseCalendarRepeatDays(event.repeatDays).includes(day.getUTCDay());
 	if (event.repeat === "yearly") {
 		const years = day.getUTCFullYear() - firstWall.getUTCFullYear();
 		if (years < 0 || years % interval !== 0 || day.getUTCMonth() !== firstWall.getUTCMonth()) return false;
-		// February 29 clamps to February 28 outside leap years, like the calendar.
+		// 29 de febrero se ajusta al 28 fuera de años bisiestos, igual que el calendario.
 		return day.getUTCDate() === Math.min(firstWall.getUTCDate(), daysInMonthUtc(day.getUTCFullYear(), day.getUTCMonth()));
 	}
 	if (event.repeat === "monthly") {
@@ -74,7 +73,7 @@ export function repeatsDuring(event: ExistingCalendarEvent, start: Date, end: Da
 	const candidate = zonedDateFields(new Date(start.getTime() - duration), zone);
 	const excluded = new Set(parseExcludedOccurrences(event.excludedOccurrences));
 	const byMs = new Map((overrides ?? []).map((override) => [override.occurrenceMs, override]));
-	// Occurrences already decided below; an exclusion wins even over a moved override, like the calendar.
+	// Las ocurrencias decididas abajo cuentan; una exclusión gana incluso sobre una ocurrencia movida, como en el calendario.
 	const decided = new Set<number>();
 	for (let offset = 0; offset < Math.ceil(duration / 86_400_000) + 2; offset++) {
 		const day = new Date(candidate);
@@ -87,13 +86,13 @@ export function repeatsDuring(event: ExistingCalendarEvent, start: Date, end: Da
 			continue;
 		}
 		decided.add(occurrence.getTime());
-		// A moved occurrence blocks at its override time, not its original time.
+		// Una ocurrencia movida bloquea a su nueva hora, no a la original.
 		const override = byMs.get(occurrence.getTime());
 		const blockedStart = override?.startsAt ?? occurrence;
 		const blockedEnd = override ? override.endsAt : new Date(occurrence.getTime() + duration);
 		if (blockedStart < end && blockedEnd > start) return true;
 	}
-	// Extra occurrences (RDATEs) block at their own times.
+	// Las ocurrencias adicionales (RDATE) bloquean a sus propias horas.
 	for (const override of byMs.values()) {
 		if (excluded.has(override.occurrenceMs) || decided.has(override.occurrenceMs)) continue;
 		if (override.startsAt < end && override.endsAt > start) return true;
@@ -102,11 +101,11 @@ export function repeatsDuring(event: ExistingCalendarEvent, start: Date, end: Da
 }
 
 /**
- * `(start, end) => busy` for a request that tests many slots against the same events: a custom rule is expanded once for
- * [from, to), so each slot only compares numbers instead of walking the rule again.
+ * `(inicio, fin) => ocupado` para una petición que comprueba muchos cupos contra los mismos eventos: una regla
+ * personalizada se expande una sola vez en [desde, hasta) y cada cupo solo compara números.
  */
 export function busyCheck(events: ExistingCalendarEvent[], from: Date, to: Date, overridesById?: Map<string, BookingOverride[]>): (start: Date, end: Date) => boolean {
-	// A rule whose walk hit the work budget may have occurrences we did not see: it counts as busy for the whole window (null).
+	// Una regla cuyo recorrido agotó el presupuesto puede tener ocurrencias no vistas: cuenta como ocupada en toda la ventana (null).
 	const custom = new Map<ExistingCalendarEvent, Date[] | null>();
 	for (const event of events) if (event.repeat === "custom") { const { starts, exhausted } = expandEvent(event, new Date(from.getTime() - (event.endsAt.getTime() - event.startsAt.getTime())), to, 2000); custom.set(event, exhausted ? null : starts); }
 	return (start, end) => events.some((event) => {
@@ -118,21 +117,21 @@ export function busyCheck(events: ExistingCalendarEvent[], from: Date, to: Date,
 	});
 }
 
-// `days` is accepted for upstream API compatibility; the booking horizon still comes from rules.maxDaysAhead, which is the configured value the settings UI and slots engine both use.
+// `days` se acepta por compatibilidad con la API original; el horizonte sigue viniendo de rules.maxDaysAhead,
+// que es el valor configurado que usan tanto el panel como el motor de cupos. Los bloqueos ya no se consultan.
 export async function availableBookingSlots(env: CloudflareEnv, event: BookingEventRecord, days = 14) {
 	const now = new Date();
 	const db = getDb(env);
-	const [rules, overrides, blocks] = await Promise.all([
+	const [rules, overrides] = await Promise.all([
 		getBookingEventRules(db, event.id),
 		getBookingDateOverrides(db, event.id),
-		getBookingBlocksForHosts(db, event.hostIds),
 	]);
 	const today = zonedDateFields(now, event.timeZone);
 	today.setUTCHours(0, 0, 0, 0);
 	const windowStart = dateFromZonedFields(today, event.timeZone);
 	const end = new Date(now.getTime() + (rules.maxDaysAhead + 2) * 86_400_000);
 	const existing = await db.select().from(calendarEvents).where(and(inArray(calendarEvents.userId, event.hostIds), lt(calendarEvents.startsAt, end), or(gt(calendarEvents.endsAt, windowStart), ne(calendarEvents.repeat, "none")), or(isNull(calendarEvents.responseStatus), notInArray(calendarEvents.responseStatus, [...OFF_CALENDAR_RESPONSES]))));
-	// Moved/extra occurrences block at their override time: one map for the whole host set, in D1-safe chunks.
+	// Las ocurrencias movidas o adicionales bloquean a su nueva hora: un mapa para todo el conjunto de anfitriones, en bloques seguros para D1.
 	const overridesById = new Map<string, ToolOccurrenceOverride[]>();
 	if (existing.length) {
 		for (const chunk of chunkIds(existing.map((row) => row.id))) {
@@ -151,12 +150,12 @@ export async function availableBookingSlots(env: CloudflareEnv, event: BookingEv
 		if (!row) continue;
 		busy.push({ startsAt: new Date(occurrence.startsAt), endsAt: new Date(occurrence.endsAt), hostId: row.userId, bookingEventId: calendarEventBookingId(row, event), attendeeCount: attendeeCount(row.attendees) });
 	}
-	// Capacity lives in booking_event_rules.capacity_per_slot and the seats already taken are the attendee counts
-	// on the shared calendar event, so no reservation table is needed (D1 schema stays at 0110).
-	return computeBookingSlots({ event, rules, overrides, blocks, busy, now });
+	// El cupo vive en booking_event_rules.capacity_per_slot y las plazas tomadas son los asistentes del evento
+	// de calendario compartido, así que no hace falta una tabla de reservas (el esquema D1 sigue en 0110).
+	return computeBookingSlots({ event, rules, overrides, busy, now });
 }
 
-/** People in a shared booking event; a missing or malformed list counts as the historical single booking. */
+/** Personas en un evento de reserva compartido; una lista ausente o mal formada cuenta como la reserva histórica única. */
 function attendeeCount(value: string | null | undefined): number {
 	try {
 		const parsed = JSON.parse(value ?? "[]");

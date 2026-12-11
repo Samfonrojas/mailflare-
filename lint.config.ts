@@ -8,6 +8,7 @@ const designSystemMigrated = [
   "src/app/**/booking/booking-editor.tsx",
   "src/app/**/booking/booking-rules-sections.tsx",
   "src/app/**/booking/availability-year.tsx",
+  "src/app/**/booking/unavailable-times.tsx",
   "src/app/**/booking/booking-list-skeleton.tsx",
   "src/app/**/booking/booking-host-avatar.tsx",
   "src/app/(calendar)/calendar/page.tsx",

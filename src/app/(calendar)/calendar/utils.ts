@@ -5,7 +5,7 @@ import type { CalendarRepeat } from "@/lib/calendar/types";
 import { parseCalendarRepeatDays, parseExcludedOccurrences } from "@/lib/calendar/recurrence";
 import { expandEventOccurrences, expandEventStarts } from "@/lib/calendar/rrule";
 import { isInactiveCalendarResponse } from "@/lib/calendar/response-status";
-import { dateFromZonedFields, formatUserDate, getDisplayLocale, formatUserDateTimeLocal, getUserTimeZone, parseUserDateTimeLocal, zonedDateFields } from "@/lib/time/utils";
+import { dateFromZonedFields, formatUserDate, formatUserDateTimeLocal, getUserTimeZone, parseUserDateTimeLocal, zonedDateFields } from "@/lib/time/utils";
 
 export const CALENDAR_START_HOUR = 0;
 export const CALENDAR_END_HOUR = 24;
@@ -312,8 +312,10 @@ export function currentTimePosition(value: Date): number {
   return ((fields.getUTCHours() - CALENDAR_START_HOUR) * 60 + fields.getUTCMinutes() + fields.getUTCSeconds() / 60) * CALENDAR_HOUR_HEIGHT / 60;
 }
 
+/** Etiqueta estable del eje horario en formato de 24 horas con dos dígitos (01:00 … 23:00). */
 export function formatHour(hour: number): string {
-  return new Date(2026, 0, 1, hour).toLocaleTimeString(getDisplayLocale(), { hour: "numeric" });
+  const normalized = ((Math.trunc(hour) % 24) + 24) % 24;
+  return `${String(normalized).padStart(2, "0")}:00`;
 }
 
 export function formatEventTime(value: Date): string {

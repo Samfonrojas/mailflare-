@@ -108,6 +108,7 @@ export default function PublicBookingEventPage() {
 		setError("");
 		try {
 			await submitPublicBooking(endpoint, selectedSlot.startsAt, name, email, notes);
+			setSelectedSlot((current) => current ? { ...current, remaining: Math.max(0, (current.remaining ?? 1) - 1) } : current);
 			setDone(true);
 		} catch (cause) {
 			// La API responde en español; traducimos el mensaje de horario tomado y pasamos el resto tal cual.
@@ -129,7 +130,7 @@ export default function PublicBookingEventPage() {
 			</Button>}
 			{loading ? <BookingDetailSkeleton /> : !event ? <Alert tone="danger" role="alert">{error}</Alert> :
 				<div className={`page-transition-enter grid overflow-hidden rounded-3xl border border-line-subtle bg-surface shadow-xl lg:min-h-0 lg:flex-1 ${selectedSlot || done ? "lg:grid-cols-[minmax(260px,1fr)_minmax(420px,2fr)]" : "lg:grid-cols-[minmax(220px,1fr)_minmax(300px,1.25fr)_minmax(220px,1fr)]"}`}>
-					<aside className="flex min-w-0 flex-col gap-6 border-b border-line p-7 max-sm:p-5 sm:p-9 lg:min-h-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+					<aside className="flex min-w-0 flex-col gap-6 border-b border-line p-7 max-sm:p-5 sm:p-9 lg:min-h-0 lg:overflow-y-auto scrollbar-subtle lg:border-b-0 lg:border-r">
 						<div className="min-w-0">
 							<h1 className="text-xl font-semibold tracking-tight text-fg">{event.name}</h1>
 							{event.description && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-fg-body">{event.description}</p>}
@@ -163,7 +164,7 @@ export default function PublicBookingEventPage() {
 								<div className="mx-auto mt-5 grid max-w-md grid-cols-7 text-center text-sm text-fg-muted">{t("public.weekdayHeads").split("|").map((head) => <span key={head}>{head}</span>)}</div>
 								<div className="mx-auto mt-2 grid max-w-md grid-cols-7">{calendarDays(visibleMonth).map((date, index) => <div key={date || `blank-${index}`} className="aspect-square min-w-0">{date && <Button type="button" variant="ghost" disabled={!slotsByDate.has(date) && date !== todayDate} onClick={() => { setSelectedDate(date); setError(""); writeBookingPageSelection(date, null, PUBLIC_BOOKING_TIME_ZONE); }} aria-label={`${formatCalendarDate(date, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}${date === todayDate ? t("public.today") : ""}${slotsByDate.has(date) ? t("public.availableTimes", { count: slotsByDate.get(date)?.length }) : t("public.noTimesDay")}`} aria-current={date === todayDate ? "date" : undefined} aria-pressed={selectedDate === date} className={`h-full w-full rounded-xl text-base ${selectedDate === date ? "bg-primary text-on-fill" : slotsByDate.has(date) || date === todayDate ? "text-accent-strong" : "text-fg-subtle"}`}><span className={`relative flex h-10 w-10 items-center justify-center rounded-full ${selectedDate === date ? "font-semibold" : slotsByDate.has(date) ? "bg-accent-tint font-medium" : "text-fg-subtle"} ${date === todayDate && selectedDate !== date ? "ring-2 ring-focus ring-offset-2" : ""}`}>{Number(date.slice(-2))}{date === todayDate && selectedDate === date && <span aria-hidden="true" className="absolute bottom-1 h-1 w-1 rounded-full bg-on-fill" />}</span></Button>}</div>)}</div>
 							</section>
-							<section className="page-transition-enter flex min-w-0 flex-col p-7 max-sm:p-5 sm:p-9 lg:min-h-0 lg:overflow-y-auto">
+							<section className="page-transition-enter flex min-w-0 flex-col p-7 max-sm:p-5 sm:p-9 lg:min-h-0 lg:overflow-y-auto scrollbar-subtle">
 								<h3 className="mb-6 shrink-0 text-lg font-semibold text-fg">{formatCalendarDate(selectedDate, { weekday: "long", month: "short", day: "numeric" })}</h3>
 								<div className="min-h-0 flex-1 space-y-3">
 									{slots.length === 0 ? <p className="text-sm text-fg-muted">{t("public.noTimes60")}</p> : (slotsByDate.get(selectedDate) ?? []).length === 0 ? <p className="text-sm text-fg-muted">{t("public.noTimesDate")}</p> : (slotsByDate.get(selectedDate) ?? []).map((slot) => <Button type="button" key={slot.startsAt} variant="outline" size="lg" onClick={() => { setSelectedSlot(slot); setError(""); writeBookingPageSelection(selectedDate, slot.startsAt, PUBLIC_BOOKING_TIME_ZONE); }} className="h-11 w-full justify-center rounded-xl text-accent-strong">{formatUserDate(slot.startsAt, { hour: "numeric", minute: "2-digit", hour12: true, timeZone: PUBLIC_BOOKING_TIME_ZONE })}</Button>)}

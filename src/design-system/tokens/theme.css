@@ -10,6 +10,20 @@
 	--ds-primary-hover: var(--color-blue-700);
 }
 
+/* Scroll sutil para paneles con contenido largo; usa los tokens de línea, sin colores nuevos. */
+.scrollbar-subtle {
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-line-strong) transparent;
+}
+.scrollbar-subtle::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+.scrollbar-subtle::-webkit-scrollbar-thumb {
+	background: var(--color-line-strong);
+	border-radius: 999px;
+}
+
 .dark {
 	--ds-canvas-hover: #35363a;
 	--ds-accent-surface: #383a3e;

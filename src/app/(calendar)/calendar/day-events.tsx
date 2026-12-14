@@ -6,6 +6,7 @@ import clsx from "clsx";
 import { Button } from "@/design-system";
 import { useLanguage } from "@/components/language-provider";
 import { normalizeCalendarColor } from "@/lib/calendar/colors";
+import { bookingEventIdFromRow } from "@/lib/booking/markers";
 import { addDays, dateKey, EVENT_COLOR_CLASSES, eventPosition, formatEventRange, isPendingInvite, PAST_EVENT_COLOR_CLASSES, PENDING_EVENT_CLASSES } from "./utils";
 import type { CalendarEvent, EventResizeEdge } from "./types";
 import type { DayEventsProps } from "./day-events-types";
@@ -21,13 +22,50 @@ type PositionedEvent = {
 	columns: number;
 };
 
+function attendeeEmails(value: string | null | undefined): string[] {
+	try {
+		const parsed: unknown = JSON.parse(value ?? "[]");
+		return Array.isArray(parsed) ? parsed.filter((email): email is string => typeof email === "string") : [];
+	} catch {
+		return [];
+	}
+}
+
+/** Las reservas de una misma franja se muestran como un solo bloque, con todos los invitados unidos. */
+function groupBookingEvents(events: CalendarEvent[]): CalendarEvent[] {
+	const grouped = new Map<string, CalendarEvent>();
+	const rest: CalendarEvent[] = [];
+	for (const event of events) {
+		const bookingId = bookingEventIdFromRow(event);
+		const legacyBooking = !bookingId && (event.description ?? "").startsWith("Reservado por ");
+		if (!bookingId && !legacyBooking) {
+			rest.push(event);
+			continue;
+		}
+		const key = `${event.startsAt}|${event.endsAt}|${bookingId ?? event.title.replace(/ con .+$/, "")}`;
+		const first = grouped.get(key);
+		if (!first) {
+			grouped.set(key, event);
+			continue;
+		}
+		const attendees = [...new Set([...attendeeEmails(first.attendees), ...attendeeEmails(event.attendees)])];
+		const baseTitle = first.title.replace(/ · \d+ personas$/, "").replace(/ con .+$/, "");
+		grouped.set(key, {
+			...first,
+			attendees: JSON.stringify(attendees),
+			title: attendees.length > 1 ? `${baseTitle} · ${attendees.length} personas` : first.title,
+		});
+	}
+	return [...rest, ...grouped.values()];
+}
+
 // Memoized so pointer-move / drag-over preview updates in the page do not
 // recompute positions (timezone math) and re-render every event block.
 function DayEventsImpl({ day, events, currentTime, busy, activeEventId, onEdit, onDragStart, onDragEnd, onResizeStart, onResizeMove, onResizeEnd, onResizeCancel }: DayEventsProps) {
 	const { t } = useLanguage();
 	const nextDay = useMemo(() => addDays(day, 1), [day]);
 	const items = useMemo(() => {
-		const visible = events.flatMap((event) => {
+		const visible = groupBookingEvents(events).flatMap((event) => {
 			if (!(new Date(event.startsAt) < nextDay && new Date(event.endsAt) > day)) return [];
 			const position = eventPosition(event, day);
 			if (!position) return [];

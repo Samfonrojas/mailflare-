@@ -18,19 +18,23 @@ import { bookingFormWithName, durationLabel, formAvailabilityLabel, nextBookingT
 const SECTIONS = ["event", "duration", "location", "availability", "confirmation"] as const;
 type OpenSection = (typeof SECTIONS)[number];
 
-const sectionClass = "border-b border-line-subtle px-4 py-5 sm:px-5";
+const sectionClass = "border-b border-line-subtle px-4 py-6 sm:px-5";
 const headingClass = "h-auto w-full justify-between gap-3 rounded-none px-0 py-0 text-left text-base font-semibold text-fg hover:bg-transparent";
 const summaryClass = "mt-2 h-auto w-full justify-start gap-2 rounded-none px-0 py-0 text-left text-sm font-normal text-fg-muted hover:bg-transparent";
 const chevronClass = "h-5 w-5 shrink-0 text-fg-muted transition-transform";
 const legendClass = "text-sm font-medium text-fg-body";
 
-function TimeRangesEditor({ ranges, durationMinutes, onChange }: { ranges: BookingTimeRange[]; durationMinutes: number; onChange: (ranges: BookingTimeRange[]) => void }) {
+function TimeRangesEditor({ ranges, durationMinutes, onChange, idPrefix }: { ranges: BookingTimeRange[]; durationMinutes: number; onChange: (ranges: BookingTimeRange[]) => void; idPrefix: string }) {
 	const { t } = useLanguage();
 	return <div className="space-y-3">
-		{ranges.map((range, index) => <div key={index} className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-			<Input type="time" step={900} aria-label={`${t("calendar.from")} ${index + 1}`} value={range.startTime} onChange={(event) => onChange(ranges.map((item, itemIndex) => itemIndex === index ? { ...item, startTime: event.target.value } : item))} className="w-full min-w-0 sm:w-32" />
-			<Input type="time" step={900} aria-label={`${t("calendar.to")} ${index + 1}`} value={range.endTime} onChange={(event) => onChange(ranges.map((item, itemIndex) => itemIndex === index ? { ...item, endTime: event.target.value } : item))} className="w-full min-w-0 sm:w-32" />
-			<IconButton aria-label={t("booking.editor.removeTime", { n: index + 1 })} disabled={ranges.length === 1} onClick={() => onChange(ranges.filter((_, itemIndex) => itemIndex !== index))} className="self-start sm:self-auto"><Trash2 className="h-4 w-4" aria-hidden="true" /></IconButton>
+		{ranges.map((range, index) => <div key={index} className="flex w-full flex-col gap-2 rounded-xl border border-line-subtle bg-surface-subtle p-3 sm:flex-row sm:flex-wrap sm:items-end sm:gap-3">
+			<Field label={t("calendar.from")} htmlFor={`${idPrefix}-from-${index}`} className="min-w-0 flex-1 sm:max-w-40">
+				<Input id={`${idPrefix}-from-${index}`} type="time" step={900} aria-label={`${t("calendar.from")} ${index + 1}`} value={range.startTime} onChange={(event) => onChange(ranges.map((item, itemIndex) => itemIndex === index ? { ...item, startTime: event.target.value } : item))} className="w-full min-w-0" />
+			</Field>
+			<Field label={t("calendar.to")} htmlFor={`${idPrefix}-to-${index}`} className="min-w-0 flex-1 sm:max-w-40">
+				<Input id={`${idPrefix}-to-${index}`} type="time" step={900} aria-label={`${t("calendar.to")} ${index + 1}`} value={range.endTime} onChange={(event) => onChange(ranges.map((item, itemIndex) => itemIndex === index ? { ...item, endTime: event.target.value } : item))} className="w-full min-w-0" />
+			</Field>
+			<IconButton aria-label={t("booking.editor.removeTime", { n: index + 1 })} disabled={ranges.length === 1} onClick={() => onChange(ranges.filter((_, itemIndex) => itemIndex !== index))} className="self-end sm:mb-0.5"><Trash2 className="h-4 w-4" aria-hidden="true" /></IconButton>
 		</div>)}
 		<Button type="button" variant="ghost" size="sm" disabled={ranges.length >= 12} onClick={() => onChange([...ranges, nextBookingTimeRange(ranges, durationMinutes)])}><Plus className="h-4 w-4" aria-hidden="true" />{t("booking.editor.addTime")}</Button>
 	</div>;
@@ -108,7 +112,9 @@ export function BookingEditor({ form, open, editingId, username, saving, onChang
 								<option value="custom">{t("booking.editor.custom")}</option>
 							</Select>
 						</Field>
-						{!BOOKING_DURATION_OPTIONS.includes(form.durationMinutes) && <Input aria-label={t("booking.editor.customMinutes")} type="number" min={5} max={480} step={5} value={form.durationMinutes} onChange={(event) => onChange({ ...form, durationMinutes: Number(event.target.value) })} className="mt-3 w-full" />}
+						{!BOOKING_DURATION_OPTIONS.includes(form.durationMinutes) && <Field label={t("booking.editor.customMinutes")} htmlFor="booking-custom-minutes" className="mt-3">
+							<Input id="booking-custom-minutes" type="number" min={5} max={480} step={5} value={form.durationMinutes} onChange={(event) => onChange({ ...form, durationMinutes: Number(event.target.value) })} className="w-full min-w-0" />
+						</Field>}
 					</div> : <Button type="button" variant="ghost" onClick={() => toggle("duration")} className={summaryClass}><Clock3 className="h-4 w-4 shrink-0" aria-hidden="true" />{durationLabel(form.durationMinutes, t)}</Button>}
 				</section>
 				<section className={sectionClass}>
@@ -145,11 +151,11 @@ export function BookingEditor({ form, open, editingId, username, saving, onChang
 						</div>
 						<div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-8">
 							<p className="text-sm font-medium text-fg-body sm:mt-3">{t("booking.editor.times")}</p>
-							<div className="flex min-w-0 flex-1 flex-col items-start"><TimeRangesEditor ranges={form.timeRanges} durationMinutes={form.durationMinutes} onChange={(timeRanges) => onChange({ ...form, timeRanges })} /></div>
+							<div className="flex min-w-0 flex-1 flex-col items-start"><TimeRangesEditor idPrefix="booking-times" ranges={form.timeRanges} durationMinutes={form.durationMinutes} onChange={(timeRanges) => onChange({ ...form, timeRanges })} /></div>
 						</div>
-						{differentHours && <div className="space-y-3">{form.weekdays.map((day) => <div key={day} className="rounded-xl border border-line p-3">
+						{differentHours && <div className="space-y-3">{form.weekdays.map((day) => <div key={day} className="min-w-0 rounded-xl border border-line p-3">
 							<p className="text-sm font-medium text-fg-body">{t(`weekday.${day}` as TranslationKey)}</p>
-							<div className="mt-2"><TimeRangesEditor ranges={form.weekdayRanges[day] ?? form.timeRanges} durationMinutes={form.durationMinutes} onChange={(ranges) => onChange({ ...form, weekdayRanges: { ...form.weekdayRanges, [day]: ranges } })} /></div>
+							<div className="mt-2"><TimeRangesEditor idPrefix={`booking-day-${day}`} ranges={form.weekdayRanges[day] ?? form.timeRanges} durationMinutes={form.durationMinutes} onChange={(ranges) => onChange({ ...form, weekdayRanges: { ...form.weekdayRanges, [day]: ranges } })} /></div>
 						</div>)}</div>}
 						<Field label={t("booking.editor.capacityPerSlot")} htmlFor="booking-capacity" hint={t("booking.editor.capacityPerSlotHint")}>
 							<Input id="booking-capacity" type="number" min={1} max={100} value={form.capacityPerSlot} onChange={(event) => onChange({ ...form, capacityPerSlot: Number(event.target.value) })} />
@@ -178,9 +184,9 @@ export function BookingEditor({ form, open, editingId, username, saving, onChang
 					</div> : <Button type="button" variant="ghost" onClick={() => toggle("confirmation")} className={summaryClass}><Mail className="h-4 w-4 shrink-0" aria-hidden="true" />{form.confirmationSubject || form.confirmationBody ? t("booking.editor.confirmationCustom") : t("booking.editor.confirmationDefault")}</Button>}
 				</section>
 			</div>
-			<div className="relative flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface px-4 py-3">
-				<Button type="button" variant="ghost" disabled={saving} onClick={onClose} className="h-9 min-w-0 flex-1 rounded-full px-4 sm:flex-none">{t("common.cancel")}</Button>
-				<Button type="button" disabled={saving} onClick={onSave} className="h-9 min-w-0 flex-1 rounded-full px-4 sm:flex-none">{saving ? t("common.saving") : editingId ? t("settings.mailbox.saveChanges") : t("booking.editor.create")}</Button>
+			<div className="relative flex shrink-0 items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3">
+				<Button type="button" variant="ghost" disabled={saving} onClick={onClose} className="h-9 min-w-0 flex-1 rounded-full px-5 sm:flex-none">{t("common.cancel")}</Button>
+				<Button type="button" disabled={saving} onClick={onSave} className="h-9 min-w-0 flex-1 rounded-full px-5 sm:flex-none">{saving ? t("common.saving") : editingId ? t("settings.mailbox.saveChanges") : t("booking.editor.create")}</Button>
 			</div>
 		</div>
 	</aside>;

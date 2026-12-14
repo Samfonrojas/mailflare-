@@ -1,7 +1,9 @@
 "use client";
 
-import { AppPage } from "@/plugins/app-pages";
+// El Booking del fork vive en el núcleo; esta ruta pública lo renderiza directamente
+// en lugar de depender del complemento app-booking, que no forma parte de este build.
+import PublicBookingListPage from "@/app/book/[userId]/page";
 
-export default function Page(props: Record<string, unknown>) {
-	return <AppPage app="app-booking" page="book/[userId]" {...props} />;
+export default function Page() {
+	return <PublicBookingListPage />;
 }

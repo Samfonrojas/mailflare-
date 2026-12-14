@@ -19,6 +19,7 @@ const designSystemMigrated = [
   "src/app/(calendar)/layout.tsx",
   "src/app/(calendar)/upcoming-sidebar.tsx",
   "src/app/book/**",
+  "src/app/c/**",
   "src/components/messages/message-source-dialog.tsx",
   "src/components/message-actions/message-actions.tsx",
   "src/components/message-actions/message-reply-bar.tsx",

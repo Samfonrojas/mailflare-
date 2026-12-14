@@ -689,7 +689,7 @@ export default function CalendarPage() {
             <div className="relative">
               {Array.from({ length: CALENDAR_END_HOUR - CALENDAR_START_HOUR }, (_, index) => (
                 <span key={index} className={clsx("absolute right-3 whitespace-nowrap text-xs font-medium tabular-nums text-fg-body", index === 0 ? "" : "-translate-y-1/2")} style={{ top: index * CALENDAR_HOUR_HEIGHT }}>
-                  {index % 2 === 0 ? null : formatHour(CALENDAR_START_HOUR + index)}
+                  {formatHour(CALENDAR_START_HOUR + index)}
                 </span>
               ))}
             </div>

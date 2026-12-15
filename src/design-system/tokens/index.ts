@@ -31,5 +31,8 @@ export const zLayer = {
 	confirm: "z-[400]",
 } as const;
 
+/** Modal scrim, light + dark; keeps overlays on design-system tokens. */
+export const overlayClass = "bg-black/35 dark:bg-black/55";
+
 /** The app's emphasized easing curve. */
 export const easeEmphasized = "ease-[cubic-bezier(0.2,0.8,0.2,1)]";

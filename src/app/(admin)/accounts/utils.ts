@@ -1,10 +1,10 @@
-const accountDateFormatter = new Intl.DateTimeFormat(undefined, {
+const accountDateFormatter = new Intl.DateTimeFormat("es", {
 	month: "short",
 	day: "numeric",
 	year: "numeric",
 });
 
-const accountDateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+const accountDateTimeFormatter = new Intl.DateTimeFormat("es", {
 	month: "short",
 	day: "numeric",
 	year: "numeric",

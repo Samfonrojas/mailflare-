@@ -1,9 +1,7 @@
 "use client";
 
-import { SettingRow } from "@/design-system";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { LanguageSelector } from "@/components/language-selector";
 import { MailboxSignatureForm } from "./mailbox-signature-form";
 import { ProfileForm } from "./profile-form";
 import { SettingsHeading } from "./settings-heading";
@@ -58,9 +56,6 @@ export function AccountSettings() {
 			<section className="space-y-4">
 				<SettingsHeading title={t("settings.account.generalTitle")} description={t("settings.account.generalDescription")} />
 				<div>
-					<SettingRow label={t("language.label")}>
-						<div className="[&>div]:px-0 [&_label]:sr-only"><LanguageSelector /></div>
-					</SettingRow>
 					<TimeZoneForm userId={user?.id} initialTimeZone={user?.timeZone} />
 				</div>
 			</section>

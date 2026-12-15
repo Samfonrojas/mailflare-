@@ -45,6 +45,8 @@ Use as `bg-*`, `text-*`, `border-*`, `divide-*`, `ring-*`, `outline-*`. Dark mod
 | Breakpoints | `sm`, `md`, `lg`, `max-md`, `max-sm`; phones are below 768px | `max-md:hidden` |
 | Motion | `duration-200`, `duration-300`; `easeEmphasized` | `transition-colors duration-200` |
 | Layers | `zLayer.menu`, `menuRaised`, `menuTop`, `tooltip`, `select`, `confirm` | `cn(zLayer.menu, "…")` |
+| Overlay | `overlayClass` (modal scrim, light + dark) | `cn(overlayClass, "…")` |
+| Scroll | `scrollbar-subtle` (paneles largos, delgado y con tokens de línea) | `className="h-full overflow-y-auto scrollbar-subtle"` |
 
 ## Primitives
 

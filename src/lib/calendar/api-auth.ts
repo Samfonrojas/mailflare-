@@ -7,7 +7,7 @@ import type { CalendarAuthorization } from "./api-auth-types";
 /** Calendar is a per-user app an admin can switch off; off applies to API keys and booking too. */
 export function calendarAccessError(user: { calendarEnabled: boolean } | null | undefined) {
 	return user && !user.calendarEnabled
-		? NextResponse.json({ error: "Calendar is disabled for this account" }, { status: 403 })
+		? NextResponse.json({ error: "El calendario está desactivado para esta cuenta" }, { status: 403 })
 		: null;
 }
 
@@ -15,13 +15,13 @@ export async function authorizeCalendarRequest(env: CloudflareEnv, request: Requ
 	const authorization = request.headers.get("Authorization") ?? "";
 	if (authorization.startsWith("Bearer ep_") || authorization.startsWith("Basic ")) {
 		const key = await authenticateApiRequest(env, request);
-		if (!key) return { user: null, key: null, error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
-		if (!hasScope(key.scopes, scope)) return { user: null, key: null, error: NextResponse.json({ error: "Permission denied" }, { status: 403 }) };
+		if (!key) return { user: null, key: null, error: NextResponse.json({ error: "No autorizado" }, { status: 401 }) };
+		if (!hasScope(key.scopes, scope)) return { user: null, key: null, error: NextResponse.json({ error: "Permiso denegado" }, { status: 403 }) };
 		const denied = calendarAccessError(key.user);
 		return denied ? { user: null, key: null, error: denied } : { user: key.user, key, error: null };
 	}
 	const user = await getCurrentUser(env, request);
-	if (!user) return { user: null, key: null, error: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) };
+	if (!user) return { user: null, key: null, error: NextResponse.json({ error: "No autorizado" }, { status: 401 }) };
 	const denied = calendarAccessError(user);
 	return denied ? { user: null, key: null, error: denied } : { user, key: null, error: null };
 }

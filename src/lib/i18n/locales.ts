@@ -48,4 +48,7 @@ export const locales = {
 
 export type Locale = keyof typeof locales;
 export const DEFAULT_LOCALE = "en" satisfies Locale;
+/** This fork always runs in Spanish; the registry stays generic for the i18n library and its tests. */
+export const APP_LOCALE = "es" satisfies Locale;
+export const appLocales = [APP_LOCALE] as Locale[];
 export const supportedLocales = Object.keys(locales) as Locale[];

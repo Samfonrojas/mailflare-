@@ -35,5 +35,5 @@ export function fillDailyUsage(days: AiUsageDaily[], timeZone = getUserTimeZone(
 }
 
 export function formatDailyLabel(value: string) {
-	return new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
+	return new Intl.DateTimeFormat("es", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
 }

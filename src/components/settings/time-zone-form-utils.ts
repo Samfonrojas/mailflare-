@@ -8,18 +8,18 @@ export function listTimeZones(deviceTimeZone: string): string[] {
 }
 
 export function formatCurrentTimeInZone(timeZone: string): string {
-	return new Intl.DateTimeFormat(undefined, { timeZone, dateStyle: "full", timeStyle: "short" }).format(new Date());
+	return new Intl.DateTimeFormat("es", { timeZone, dateStyle: "full", timeStyle: "short" }).format(new Date());
 }
 
 export async function updateUserTimeZone(value: string): Promise<string | null> {
 	const timeZone = value.trim() || null;
-	if (timeZone && !isValidTimeZone(timeZone)) throw new Error("Choose a valid timezone, such as Asia/Ho_Chi_Minh");
+	if (timeZone && !isValidTimeZone(timeZone)) throw new Error("Elige una zona horaria válida, por ejemplo Asia/Ho_Chi_Minh");
 	const response = await authFetch("/api/settings/time-zone", {
 		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ timeZone }),
 	});
 	const data = await response.json() as TimeZoneUpdateResponse;
-	if (!response.ok) throw new Error(data.error || "Could not save timezone");
+	if (!response.ok) throw new Error(data.error || "No se pudo guardar la zona horaria");
 	return data.timeZone ?? null;
 }

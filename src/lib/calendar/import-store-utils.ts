@@ -93,13 +93,13 @@ export function readCalendarImportBody(body: unknown): { value: CalendarImportBo
 	const object = (value: unknown): Record<string, unknown> | null => (value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : null);
 	const input = object(body);
 	const source = object(input?.source);
-	if (!input || !source) return { error: "Invalid request" };
-	if (typeof source.name !== "string" || !source.name || source.name.length > 120) return { error: "Invalid calendar name" };
+	if (!input || !source) return { error: "Solicitud no válida" };
+	if (typeof source.name !== "string" || !source.name || source.name.length > 120) return { error: "Nombre de calendario no válido" };
 	const options = input.options === undefined ? {} : object(input.options);
-	if (!options || (options.reminders !== undefined && typeof options.reminders !== "boolean") || (options.skipDeclined !== undefined && typeof options.skipDeclined !== "boolean")) return { error: "Invalid options" };
+	if (!options || (options.reminders !== undefined && typeof options.reminders !== "boolean") || (options.skipDeclined !== undefined && typeof options.skipDeclined !== "boolean")) return { error: "Opciones no válidas" };
 	const { groups } = input;
-	if (!Array.isArray(groups) || groups.length < 1 || groups.length > MAX_REQUEST_GROUPS) return { error: `Send 1 to ${MAX_REQUEST_GROUPS} events per request` };
-	if (groups.some((group) => typeof group !== "string" || group.length > MAX_GROUP_CHARS)) return { error: "Invalid or oversized event" };
+	if (!Array.isArray(groups) || groups.length < 1 || groups.length > MAX_REQUEST_GROUPS) return { error: `Envía de 1 a ${MAX_REQUEST_GROUPS} eventos por solicitud` };
+	if (groups.some((group) => typeof group !== "string" || group.length > MAX_GROUP_CHARS)) return { error: "Evento no válido o demasiado grande" };
 	const address = typeof source.googleAddress === "string" ? source.googleAddress.trim().toLowerCase() : "";
 	return {
 		value: {

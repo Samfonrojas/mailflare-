@@ -172,7 +172,7 @@ export function MessageAttachmentViewer({
 				</div>
 
 				{risk && flagged && (
-					<div role="alert" className={`shrink-0 rounded-lg border p-3 text-sm ${risk.level === "blocked" ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}>
+					<div role="alert" className={`mt-3 shrink-0 rounded-lg border p-3 text-sm ${risk.level === "blocked" ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}>
 						<p className="font-medium">{risk.level === "blocked" ? t("attachment.risk.blocked") : t("attachment.risk.warning")}</p>
 						<ul className="mt-1 list-disc pl-5">
 							{risk.reasons.map((reason) => <li key={reason}>{reason}</li>)}
@@ -184,7 +184,7 @@ export function MessageAttachmentViewer({
 					</div>
 				)}
 
-				<div className="flex shrink-0 items-center justify-end gap-3">
+				<div className="mt-3 flex shrink-0 items-center justify-end gap-3">
 					{risk && !flagged && <span className="text-xs text-neutral-500">{t("attachment.risk.ok")}</span>}
 					{saveState === "error" && <span className="text-xs text-red-600">{t("attachment.saveToDriveFailed")}</span>}
 					{user?.driveEnabled !== false && (

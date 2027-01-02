@@ -9,7 +9,7 @@ export async function getRequestLocale() {
 	return resolveLocale((await cookies()).get(LOCALE_COOKIE)?.value);
 }
 
-/** Server-side catalog load through the static assets binding; English when the catalog cannot be read. */
+/** Server-side catalog load through the static assets binding; falls back to Spanish when the catalog cannot be read. */
 export async function loadServerMessages(locale: Locale): Promise<Partial<Messages> | undefined> {
 	const read = (path: string) => getEnv().ASSETS.fetch(new URL(path, "https://mailflare.local"));
 	try {

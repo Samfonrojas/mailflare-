@@ -1,12 +1,30 @@
 import en from "./en.json";
-import { DEFAULT_LOCALE, locales } from "./locales";
+import { APP_LOCALE, DEFAULT_LOCALE, locales } from "./locales";
 import type { Locale, Messages, PluralKey, TranslationKey } from "./types";
 
 export { DEFAULT_LOCALE } from "./locales";
 export const LOCALE_COOKIE = "mailflare-locale";
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
+function envLocale(name: string): Locale | null {
+	const raw = typeof process === "undefined" ? undefined : process.env?.[name];
+	const value = raw?.trim();
+	return value && Object.hasOwn(locales, value) ? value as Locale : null;
+}
+
+/** Locale this installation is locked to (FORCE_LOCALE, or the fork's Spanish default); null when the user can choose. */
+export function lockedLocale(): Locale | null {
+	return envLocale("FORCE_LOCALE") ?? envLocale("NEXT_PUBLIC_FORCE_LOCALE") ?? APP_LOCALE;
+}
+
+/** True when the language is locked and the selector must not change it. */
+export function isLocaleLocked(): boolean {
+	return lockedLocale() !== null;
+}
+
 export function resolveLocale(value: unknown): Locale {
+	const locked = lockedLocale();
+	if (locked) return locked;
 	return typeof value === "string" && Object.hasOwn(locales, value) ? value as Locale : DEFAULT_LOCALE;
 }
 

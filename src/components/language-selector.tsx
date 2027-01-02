@@ -9,8 +9,9 @@ import { Select as PlainSelect } from "@/design-system";
 
 export function LanguageSelector({ variant = "field" }: { variant?: "field" | "text" | "plain" }) {
 	const id = useId();
-	const { locale, setLocale, t } = useLanguage();
-	const options = supportedLocales.map((value) => (
+	const { locale, localeLocked, setLocale, t } = useLanguage();
+	const optionLocales = localeLocked ? [locale] : supportedLocales;
+	const options = optionLocales.map((value) => (
 		<option key={value} value={value} lang={value}>{locales[value].label}</option>
 	));
 

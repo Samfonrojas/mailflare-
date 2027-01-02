@@ -50,17 +50,17 @@ export function assessAttachmentRisk(attachment: { filename: string; type?: stri
 	};
 	const exts = extensions(attachment.filename);
 	const last = exts[exts.length - 1] ?? "";
-	if (BIDI_OR_CONTROL.test(attachment.filename)) raise("blocked", "The file name contains hidden characters that can disguise its real type.");
-	if (EXECUTABLE.has(last)) raise("blocked", `.${last} files run code when opened.`);
-	else if (MACRO.has(last)) raise("blocked", `.${last} documents can run macros.`);
-	else if (CONTAINER.has(last)) raise("warning", `.${last} files can show a fake login page or hide other files.`);
-	else if (ARCHIVE.has(last)) raise("warning", "Archives can hide other files; open them only if you expected this.");
+	if (BIDI_OR_CONTROL.test(attachment.filename)) raise("blocked", "El nombre del archivo contiene caracteres ocultos que pueden disfrazar su tipo real.");
+	if (EXECUTABLE.has(last)) raise("blocked", `Los archivos .${last} ejecutan código al abrirse.`);
+	else if (MACRO.has(last)) raise("blocked", `Los documentos .${last} pueden ejecutar macros.`);
+	else if (CONTAINER.has(last)) raise("warning", `Los archivos .${last} pueden mostrar una página falsa de inicio de sesión u ocultar otros archivos.`);
+	else if (ARCHIVE.has(last)) raise("warning", "Los archivos comprimidos pueden ocultar otros archivos; ábrelos solo si los esperabas.");
 	if (exts.length >= 2 && DOCUMENT_LOOKING.has(exts[exts.length - 2]) && (EXECUTABLE.has(last) || MACRO.has(last) || CONTAINER.has(last))) {
-		raise("blocked", "The name has two extensions to look like a harmless document.");
+		raise("blocked", "El nombre tiene dos extensiones para parecer un documento inofensivo.");
 	}
 	const type = (attachment.type ?? "").toLowerCase();
 	if (type === "application/x-msdownload" || type === "application/x-msdos-program" || type === "application/x-sh" || type === "application/vnd.microsoft.portable-executable") {
-		raise("blocked", "The file is declared as a program.");
+		raise("blocked", "El archivo está declarado como un programa.");
 	}
 	return { level, reasons };
 }
@@ -85,10 +85,10 @@ export function inspectZipDirectory(tail: Uint8Array, centralDirectory: (offset:
 	const entries = view.getUint16(eocd + 10, true);
 	const size = view.getUint32(eocd + 12, true);
 	const offset = view.getUint32(eocd + 16, true);
-	if (size === 0xffffffff || offset === 0xffffffff || entries === 0xffff) return { level: "warning", reasons: ["This archive uses a format that cannot be checked here."] };
-	if (entries > MAX_ZIP_ENTRIES || size > MAX_CENTRAL_DIRECTORY_BYTES) return { level: "warning", reasons: ["This archive holds an unusually large number of files and was not fully checked."] };
+	if (size === 0xffffffff || offset === 0xffffffff || entries === 0xffff) return { level: "warning", reasons: ["Este archivo comprimido usa un formato que no se puede revisar aquí."] };
+	if (entries > MAX_ZIP_ENTRIES || size > MAX_CENTRAL_DIRECTORY_BYTES) return { level: "warning", reasons: ["Este archivo comprimido contiene una cantidad inusual de archivos y no se revisó por completo."] };
 	const directory = centralDirectory(offset, size);
-	if (!directory) return { level: "warning", reasons: ["This archive could not be checked."] };
+	if (!directory) return { level: "warning", reasons: ["No se pudo revisar este archivo comprimido."] };
 	const dv = new DataView(directory.buffer, directory.byteOffset, directory.byteLength);
 	const risks: AttachmentRisk[] = [];
 	let encrypted = false;
@@ -103,10 +103,10 @@ export function inspectZipDirectory(tail: Uint8Array, centralDirectory: (offset:
 		if (flags & 1) encrypted = true;
 		const name = new TextDecoder().decode(directory.subarray(position + 46, position + 46 + nameLength));
 		const inner = assessAttachmentRisk({ filename: name.split("/").pop() ?? name });
-		if (inner.level !== "ok") risks.push({ level: inner.level, reasons: inner.reasons.map((reason) => `Inside the archive, ${name}: ${reason}`) });
+		if (inner.level !== "ok") risks.push({ level: inner.level, reasons: inner.reasons.map((reason) => `Dentro del archivo comprimido, ${name}: ${reason}`) });
 		position += 46 + nameLength + extraLength + commentLength;
 	}
-	if (encrypted) risks.push({ level: "warning", reasons: ["This archive is password protected, so its contents could not be checked."] });
+	if (encrypted) risks.push({ level: "warning", reasons: ["Este archivo comprimido está protegido con contraseña, así que no se pudo revisar su contenido."] });
 	const merged = mergeRisks(...risks);
 	return { level: merged.level, reasons: merged.reasons.slice(0, 5) };
 }

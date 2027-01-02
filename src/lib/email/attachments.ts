@@ -361,6 +361,6 @@ export async function assessStoredAttachment(env: CloudflareEnv, attachment: { f
 		}
 		return mergeRisks(byName, inspectZipDirectory(tail, () => directory));
 	} catch {
-		return mergeRisks(byName, { level: "warning", reasons: ["This archive could not be checked."] });
+		return mergeRisks(byName, { level: "warning", reasons: ["No se pudo revisar este archivo comprimido."] });
 	}
 }

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/providers";
 import { LanguageProvider } from "@/components/language-provider";
-import { DEFAULT_LOCALE, getDirection } from "@/lib/i18n/utils";
+import { DEFAULT_LOCALE, getDirection, isLocaleLocked } from "@/lib/i18n/utils";
 import { getRequestLocale, loadServerMessages } from "@/lib/i18n/server";
 import { sidebarBootstrapScript } from "@/components/sidebar-state-utils";
 import { themeBootstrapScript } from "@/components/theme-utils";
@@ -64,7 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<link rel="manifest" href="/manifest.webmanifest" />
 			</head>
 			<body>
-				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
+				<LanguageProvider initialLocale={locale} initialMessages={messages} localeLocked={isLocaleLocked()}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
 			</body>
 		</html>
 	);
